@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "catalog": "lights",
+  "index": "lights/index.json",
+  "checker": "lighthouse.mjs",
+  "stage": "lighthouse",
+  "registry": "build-lights-index.mjs",
+  "seedIds": [
+    "l001",
+    "l002",
+    "l003"
+  ],
+  "specs": true,
+  "pages": [
+    "index.html",
+    "src",
+    "lights",
+    "LICENSE",
+    "LICENSE-LIGHTHOUSES",
+    "NOTICE"
+  ]
+}
