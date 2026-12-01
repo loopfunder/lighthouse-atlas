@@ -147,8 +147,8 @@ export function loadSpec(specsDir, id) {
   } catch {
     throw new Error(`could not read the base item spec for ${id}`);
   }
-  if (!isObject(item) || item.item_id !== id || item.slot_path !== `lights/${id}.json` || item.check_kind !== 'creator') {
-    throw new Error(`base item ${id} has a mismatched id, slot path or creator review setting`);
+  if (!isObject(item) || item.item_id !== id || item.slot_path !== `lights/${id}.json` || item.check_kind !== 'auto') {
+    throw new Error(`base item ${id} has a mismatched id, slot path or check setting`);
   }
   validateSpec(item.spec);
   return item.spec;

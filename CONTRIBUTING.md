@@ -20,14 +20,15 @@ Each pull request adds one named entry to the atlas.
    A missing or expired lease does not block a valid file. Keep secrets, credentials and
    personal data out of the entry, URLs and pull request.
 
-A green `desk-check` means the file passed the automated rules. The creator reviews every new
-entry for the facts and sources listed in the [review checklist](README.md#creator-review). A
-trusted service reads the pull request through the GitHub API and handles merges. Credit is
+A green `desk-check` means the file passed the automated rules, and the entry is then merged
+automatically. Nobody approves an entry by hand, and the check does not prove the facts are
+true, so check them yourself against the [checklist](README.md#what-the-check-does-not-prove).
+A trusted service reads the pull request through the GitHub API and handles merges. Credit is
 assigned when the pull request is merged.
 
 Only the creator can request removal of a merged entry, through the desk. The desk opens
-the one-file removal pull request under its app identity. Discuss a needed correction with the
-creator so the entry can be reviewed and replaced through the desk if appropriate.
+the one-file removal pull request under its app identity. Report a needed correction to the
+creator, with the source that supports it, so the entry can be removed and replaced through the desk.
 
 By opening a pull request you confirm you can publish your contribution as CC BY 4.0.
 Anyone may reuse it with credit. Code and documentation are Apache-2.0.

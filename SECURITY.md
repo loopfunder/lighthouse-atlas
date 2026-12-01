@@ -20,5 +20,5 @@ Report bypasses privately via this repository’s GitHub security reporting or t
 `@msanchezgrice`. Include the affected path, the minimum details needed to reproduce the issue
 and the behaviour you observed. Keep reproduction material out of public issues and pull requests.
 
-The checker covers the submission mechanics, record structure and geographic plausibility. Send
-a factual or licensing discrepancy in a merged entry to the creator for review.
+The checker covers the submission mechanics, record structure and geographic plausibility. It does not verify the facts. Send
+a factual or licensing discrepancy in a merged entry to the creator.

@@ -2,9 +2,9 @@
   "item_id": "l033",
   "title": "Cape Otway Lighthouse",
   "brief": "Research three sources. Document Cape Otway Lighthouse (AU) in lights/l033.json. Use the historic stone tower. Document the year it first operated and check the later replacement beacon separately.\n\nStart with https://www.lightstation.com/explore-cape-otway/lighthouse/. Use at least 3 sources from distinct publishers, including one trusted host. Follow docs/FORMAT.md. Save only lights/l033.json, run node tools/desk-check/local.mjs lights/l033.json, and title the pull request l033.",
-  "acceptance": "One new JSON file at lights/l033.json (at most 4,096 bytes), with 3 or more citations from distinct publishers and coordinates within 750 m of the item reference point, 5 km of the charted coast and outside the merged records' 200 m exclusion zones. The local check must print ACCEPTED. Creator checks that the sources are independent and support the tower identity, country, position, first lighting, tower height and service status.",
+  "acceptance": "One new JSON file at lights/l033.json (at most 4,096 bytes), with 3 or more citations from distinct publishers and coordinates within 750 m of the item reference point, 5 km of the charted coast and outside the merged records' 200 m exclusion zones. The local check must print ACCEPTED. The check does not open the sources: make sure they are independent and support the tower identity, country, position, first lighting, tower height and service status.",
   "slot_path": "lights/l033.json",
-  "check_kind": "creator",
+  "check_kind": "auto",
   "points": 30,
   "depends_on": [],
   "references": [

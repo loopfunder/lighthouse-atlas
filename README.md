@@ -16,13 +16,16 @@ The atlas is for exploration. Use official charts for navigation.
    line begins with `ACCEPTED:`, open a pull request titled with the slot id. Follow
    [contribution rules](CONTRIBUTING.md) for the public lease reference.
 4. The GitHub check reads the added file as data and compares it against rules and existing
-   entries from the base checkout. Every item uses `check_kind: "creator"` so a green check
-   routes to creator review.
+   entries from the base checkout. Every item uses `check_kind: "auto"`: an entry that passes
+   the check is merged automatically. Nobody approves an entry by hand.
 
-## Creator review
+## What the check does not prove
 
-**A program cannot prove that the facts are true.** Before approving the exact submitted
-revision, the creator checks each of the following.
+A program checks every entry: its format, coordinates (near the item's reference point, near
+the charted coast and inside the named country), value ranges, citation count and form, and
+duplicates of merged towers. **It does not check whether each fact is true.** It never opens
+the cited pages. Every entry cites public sources, so anyone can check the facts against them.
+Before you submit, check each of the following yourself.
 
 - The sources open, resolve to the named publishers, and contain relevant evidence about the
   same tower. Check publisher independence, especially when a report is mirrored, hosted by
@@ -36,11 +39,10 @@ revision, the creator checks each of the following.
   feet-to-metres conversion checked. Verify it against the source's definition and precision.
 - The active flag matches the current role of the same tower as an aid to navigation.
   Independently confirm station transfers, retirement, modern equipment and temporary outages.
-- The contributor researched and cited reusable facts. Check for unattributed copied material,
+- You researched and cited reusable facts. Leave out unattributed copied material,
   incompatible bulk data, secrets, personal data and irrelevant or unsafe links.
 
-Review the evidence before the desk's review window can expire. Check the desk's review
-configuration at launch if explicit approval is required for every entry.
+If you find a wrong fact in a merged entry, report it with the source that contradicts it.
 
 ## Open the site locally
 
@@ -75,8 +77,7 @@ tests can also be enabled with `DESK_REAL_GIT_TESTS=1 npm test`.
   merge access. The app performs merges. The repository workflows use read-only content
   permissions.
 - Import `desk/words.json` and the 30 unfilled assignments under `desk/items/` into the desk.
-  Mark the three seeds as prefilled and confirm `check_kind: "creator"` at import. Check the
-  review behaviour before opening slots.
+  Mark the three seeds as prefilled and confirm `check_kind: "auto"` at import.
 - Once enabled, pushes to `main` generate the registry and assemble the static Pages deploy.
   The workflow skips Pages while the repository is private.
 

@@ -80,19 +80,19 @@ escapes and percent escapes for ASCII control characters, slash or backslash. Fr
 buildings record route and `?page_id=` on the California State Parks home route are supported.
 Both take 1–10 digits. An omitted slash on the California home route is equivalent to `/`. Other query strings are rejected. A path made entirely of slashes is a root path.
 
-The offline DNS screen excludes `localhost`, `local`, `internal`, `invalid`, `example`, `test`, `onion`, `alt`, `home.arpa`, and the documentation domains `example.com`, `example.net` and `example.org`, including their subdomains. DNS registration and reachability need creator verification.
+The offline DNS screen excludes `localhost`, `local`, `internal`, `invalid`, `example`, `test`, `onion`, `alt`, `home.arpa`, and the documentation domains `example.com`, `example.net` and `example.org`, including their subdomains. The check does not test DNS registration or reachability, and nobody verifies them by hand.
 
 Trusted hosts match the hostname exactly after lowercasing, with only the variants explicitly
 listed in `desk/geography.json`. A bare hostname and its `www.` spelling share a publisher even when only one spelling earns trusted-host credit. The check groups listed aliases under their publisher. Other
 hosts are grouped by hostname with a leading `www.` removed. Repeating a link, adding a fragment
-or using another page on the same publisher cannot supply a second citation. A person confirms
-that unlisted domains and subdomains represent independent publishers and that the cited material
-appears on the final destination. The check never opens these URLs.
+or using another page on the same publisher cannot supply a second citation. The check never opens these URLs,
+and nobody confirms by hand that unlisted domains and subdomains are independent publishers or that
+the cited material appears on the final destination. Make sure of both yourself.
 
 Use a current light list or the operating agency for position and status, and a heritage
 designation, custodian or archive for history and dimensions. Look for the first exhibition of
-the light in the same tower and the structure's height. If sources disagree, explain your choice
-to the creator during review. Submit independently researched facts. Credit or cite sources
+the light in the same tower and the structure's height. If sources disagree, cite the source you
+followed. Submit independently researched facts. Credit or cite sources
 without copying prose, photos or third-party bulk datasets.
 
 ## Run the check
@@ -113,5 +113,6 @@ The checker caps the parsed entry at 4,096 bytes and 2 container levels, URLs at
 characters, country rectangles per country at 12, coastline vertices at 260,000, and merged
 entries at 33. Coastline decompression is capped at 5 MiB. Missing or malformed base data or
 exhausted limits cause rejection. If the message points to the base checkout, contact the creator.
-A passing machine verdict sends the file to creator review. See the review checklist in the
-[README](../README.md#creator-review).
+A passing verdict merges the file automatically; nobody reviews it by hand. The check does not
+prove the facts are true: see the checklist in the
+[README](../README.md#what-the-check-does-not-prove).

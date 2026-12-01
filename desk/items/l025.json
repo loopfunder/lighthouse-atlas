@@ -2,9 +2,9 @@
   "item_id": "l025",
   "title": "Cape Hatteras Lighthouse",
   "brief": "Research three sources. Document Cape Hatteras Lighthouse (US) in lights/l025.json. Use the 1870 tower at its current location. Check the latest light status and the height measurement basis.\n\nStart with https://www.nps.gov/caha/planyourvisit/chls.htm. Use at least 3 sources from distinct publishers, including one trusted host. Follow docs/FORMAT.md. Save only lights/l025.json, run node tools/desk-check/local.mjs lights/l025.json, and title the pull request l025.",
-  "acceptance": "One new JSON file at lights/l025.json (at most 4,096 bytes), with 3 or more citations from distinct publishers and coordinates within 750 m of the item reference point, 5 km of the charted coast and outside the merged records' 200 m exclusion zones. The local check must print ACCEPTED. Creator checks that the sources are independent and support the tower identity, country, position, first lighting, tower height and service status.",
+  "acceptance": "One new JSON file at lights/l025.json (at most 4,096 bytes), with 3 or more citations from distinct publishers and coordinates within 750 m of the item reference point, 5 km of the charted coast and outside the merged records' 200 m exclusion zones. The local check must print ACCEPTED. The check does not open the sources: make sure they are independent and support the tower identity, country, position, first lighting, tower height and service status.",
   "slot_path": "lights/l025.json",
-  "check_kind": "creator",
+  "check_kind": "auto",
   "points": 30,
   "depends_on": [],
   "references": [

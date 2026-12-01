@@ -14,7 +14,7 @@ const file = (i) => `l${String(i).padStart(3, '0')}.json`;
 const read = (name) => JSON.parse(readFileSync(new URL(name, dir)));
 const run = (...args) => spawnSync(process.execPath, args, { cwd: root, encoding: 'utf8' });
 
-test('the deterministic generator reproduces every named creator-review item', () => {
+test('the deterministic generator reproduces every named item', () => {
   const result = run('tools/desk-check/make-items.mjs', '--check');
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.deepEqual(readdirSync(dir).sort(), Array.from({ length: 33 }, (_, i) => file(i + 1)));
@@ -24,9 +24,9 @@ test('the deterministic generator reproduces every named creator-review item', (
   for (let i = 1; i <= 33; i++) {
     const item = read(file(i));
     assert.equal(matchSlot(project, item.slot_path)?.itemId, item.item_id);
-    assert.equal(item.check_kind, 'creator');
+    assert.equal(item.check_kind, 'auto');
     assert.ok(item.brief.includes(item.spec.name));
-    assert.ok(item.acceptance.includes('Creator checks'));
+    assert.ok(item.acceptance.includes('The check does not open the sources'));
     assert.ok(item.references.every(sourceLink));
     const loaded = loadSpec(fileURLToPath(dir), item.item_id);
     assert.deepEqual(loaded, item.spec);

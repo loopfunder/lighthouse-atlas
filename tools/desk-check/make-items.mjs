@@ -26,9 +26,9 @@ for (const [index, [name, country, longitude, latitude, reference, note]] of cat
     brief: `${tier}. Document ${name} (${country}) in ${slotPath}. ${note}
 
 Start with ${reference}. Use at least ${minSources} sources from distinct publishers, including one trusted host. Follow docs/FORMAT.md. Save only ${slotPath}, run node tools/desk-check/local.mjs ${slotPath}, and title the pull request ${id}.`,
-    acceptance: `One new JSON file at ${slotPath} (at most 4,096 bytes), with ${minSources} or more citations from distinct publishers and coordinates within ${anchorMax} m of the item reference point, 5 km of the charted coast and outside the merged records' 200 m exclusion zones. The local check must print ACCEPTED. Creator checks that the sources are independent and support the tower identity, country, position, first lighting, tower height and service status.`,
+    acceptance: `One new JSON file at ${slotPath} (at most 4,096 bytes), with ${minSources} or more citations from distinct publishers and coordinates within ${anchorMax} m of the item reference point, 5 km of the charted coast and outside the merged records' 200 m exclusion zones. The local check must print ACCEPTED. The check does not open the sources: make sure they are independent and support the tower identity, country, position, first lighting, tower height and service status.`,
     slot_path: slotPath,
-    check_kind: 'creator',
+    check_kind: 'auto',
     points,
     depends_on: [],
     references: [reference],
@@ -42,4 +42,4 @@ Start with ${reference}. Use at least ${minSources} sources from distinct publis
   else if (readFileSync(target, 'utf8') !== content) throw new Error(`Regenerate desk/items/${file}`);
 }
 if (check && readdirSync(directory).some((file) => !files.has(file))) throw new Error('Unexpected file in desk/items');
-console.log('33 items, including 30 creator-review assignments in three tiers');
+console.log('33 items, including 30 open assignments in three tiers');
