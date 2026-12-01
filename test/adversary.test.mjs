@@ -40,8 +40,9 @@ function arcDistance(point, a, b) {
 }
 const sources = ['https://www.nps.gov/places/tower', 'https://www.history.uscg.mil/towers/one'];
 const record = { id: 'l004', name: 'Harbour Light', country: 'US', latitude: 0, longitude: 0,
+  notes: ['history | 1,2 | The old tower guided ships into the port before electrification.', 'fabric | 1 | A granite stair rises to the iron gallery above the door.'],
   first_lit: 1870, height_m: 12, active: false, sources };
-const spec = { name: record.name, country: record.country, anchor: [0, 0], min_sources: 2, max_anchor_m: 750 };
+const spec = { quality: {min_topics:2, min_corroborated:1, min_distance:35}, name: record.name, country: record.country, anchor: [0, 0], min_sources: 2, max_anchor_m: 750 };
 const policy = { countries: { US: [[-180,-90,180,90]] }, trusted: { 'www.nps.gov': 'parks', 'www.history.uscg.mil': 'coast-guard' } };
 const base = { expectedId: record.id, spec, policy, coast: [[[-1,0],[1,0]]], existing: [] };
 function check(entry, options = {}) {
@@ -71,7 +72,7 @@ test('independent geographic decision agrees on 1280 generated records', () => {
     counts[outcome]++;
     const result = check({ ...record, longitude: p[0], latitude: p[1] }, {
       spec: { ...spec, anchor, max_anchor_m: anchorLimit }, coast: [[start, middle, end]],
-      existing: [{ id: 'l001', longitude: other[0], latitude: other[1] }],
+      existing: [{ id: 'l001', sources:['https://geography-fixture.org/other'], longitude: other[0], latitude: other[1] }],
     });
     assert.equal(result.accepted, outcome === 'accepted', 'case ' + i + ' ' + (result.reason ?? ''));
     if (result.accepted) assert.equal(result.stats.coast_m, Math.round(shore), 'coast metres, case ' + i);
@@ -98,7 +99,7 @@ test('field, UTF-8, byte, depth and token limits', () => {
   for (const size of [4097, 65536]) reject(text.padEnd(size), /too large/);
   for (const id of ['l001', 'l033']) accept({ ...record, id }, { expectedId: id });
   for (const id of ['l000', 'l034']) reject({ ...record, id }, /id/, { expectedId: id });
-  for (const key of Object.keys(record)) reject({ ...record, [key]: undefined }, /exactly these fields/);
+  for (const key of Object.keys(record).filter(key => key !== 'notes')) reject({ ...record, [key]: undefined }, /exactly these fields/);
   reject({ ...record, caption: '' }, /exactly these fields/);
   const name = '𐐀'.repeat(90);
   const named = { ...record, name };
@@ -151,7 +152,7 @@ test('ordinary citation boundaries and repeat-publisher policy', () => {
     for (const digits of ['', '12345678901', '-1']) reject(withSecond(prefix+digits), /https/);
   }
   const links = [...sources, ...[1,2,3,4,5].map(n => 'https://archive' + n + '.museum/record')];
-  for (const n of [2,3,6]) accept({ ...record, sources: links.slice(0,n) }, { spec: { ...spec, min_sources: n } });
+  for (const n of [2,3,6]) accept({ ...record, sources: links.slice(0,n), notes:[record.notes[0].replace('1,2', Array.from({length:n}, (_,i)=>i+1).join(',')), record.notes[1]] }, { spec: { ...spec, min_sources: n } });
   for (const n of [1,7]) reject({ ...record, sources: links.slice(0,n) }, /sources/);
   reject(record, /at least 3/, { spec: { ...spec, min_sources: 3 } });
   const bare = 'https://nps.gov/places/another';
@@ -182,7 +183,7 @@ test('position endpoints, country corners, and distance tolerances apply to the 
       const degrees = (threshold+offset) / radius / radians;
       const options = kind === 'anchor' ? { spec: { ...spec, max_anchor_m: threshold, anchor: [degrees,0] } } :
         kind === 'coast' ? { coast: [[[degrees,-1],[degrees,1]]] } :
-        { existing: [{ id: 'l003', longitude: degrees, latitude: 0 }] };
+        { existing: [{ id: 'l003', sources:['https://geography-fixture.org/other'], longitude: degrees, latitude: 0 }] };
       assert.equal(check(record, options).accepted, kind === 'copy' ? offset > 1e-6 : offset <= 1e-6, kind + ' ' + offset);
     }
   }
@@ -198,7 +199,7 @@ test('base budgets admit their endpoints and reject overflow', () => {
   accept(record, { policy: { ...policy, countries: { US: boxes } } });
   reject(record, /country boxes/, { policy: { ...policy, countries: { US: [...boxes, boxes[0]] } } });
   // With 33 occupied ids even an otherwise valid addition has no free slot.
-  const existing = Array.from({ length: 33 }, (_, i) => ({ id: 'l'+String(i+1).padStart(3,'0'), longitude: i+1, latitude: 0 }));
+  const existing = Array.from({ length: 33 }, (_, i) => ({ id: 'l'+String(i+1).padStart(3,'0'), longitude: i+1, latitude: 0, sources:['https://geography-fixture.org/other'] }));
   accept(record, { existing: existing.filter(e => e.id !== record.id) });
   reject(record, /slot already/, { existing });
   reject(record, /too large/, { existing: [...existing, existing[0]] });

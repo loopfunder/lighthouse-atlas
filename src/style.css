@@ -118,3 +118,23 @@ footer nav { flex-wrap: wrap; }
   .directory { margin-block: .75rem 1.5rem; }
   footer { gap: .35rem; }
 }
+
+#entry-list a img, #slot-list img { display: block; width: 100%; height: auto; aspect-ratio: 264/148; }
+#entry-list a img { grid-area: 1/1/2/-1; margin-bottom: .8rem; }
+#entry-list .record-meta { grid-area: 2/1; }
+#entry-list a::after { grid-area: 2/2; }
+#station-context { font: italic 1rem/1.4 var(--serif); margin-bottom: .8rem; }
+#station-notes h4, .slot-effort { color: var(--rust); font: 650 .72rem/1.5 var(--mono); letter-spacing: .03em; }
+#station-notes p { font-size: .85rem; margin: 0 0 .75rem; }
+#station-notes strong { text-transform: capitalize; }
+.assignments select { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); padding: .5rem; }
+#slot-status { margin-bottom: .7rem; color: var(--muted); }
+#slot-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap: .8rem; align-items: start; }
+#slot-list > li { display: grid; gap: .65rem; padding: 1rem; background: var(--card); border: 1px solid var(--line); }
+#slot-list h3 { font-size: 1.42rem; line-height: 1.15; }
+#slot-list p, #slot-list li li, #slot-list summary, #slot-list a { font-size: .85rem; }
+#slot-list summary { cursor: pointer; min-height: 36px; }
+#slot-list details p, #slot-list ul { margin-bottom: .5rem; }
+#slot-list ul { list-style: disc; padding-left: 1.1rem; }
+#slot-list li li { margin-bottom: .3rem; }
+#slot-list a { border-top: 1px solid var(--line); padding-top: .6rem; font-weight: 600; }

@@ -1,11 +1,11 @@
 {
   "item_id": "l024",
   "title": "South Foreland Lighthouse",
-  "brief": "Research three sources. Document South Foreland Lighthouse (GB) in lights/l024.json. Use the upper lighthouse now cared for by the National Trust. Reconcile dates for the rebuilt tower with the heritage register and historical authority.\n\nStart with https://www.nationaltrust.org.uk/visit/kent/south-foreland-lighthouse. Use at least 3 sources from distinct publishers, including one trusted host. Follow docs/FORMAT.md. Save only lights/l024.json, run node tools/desk-check/local.mjs lights/l024.json, and title the pull request l024.",
-  "acceptance": "One new JSON file at lights/l024.json (at most 4,096 bytes), with 3 or more citations from distinct publishers and coordinates within 750 m of the item reference point, 5 km of the charted coast and outside the merged records' 200 m exclusion zones. The local check must print ACCEPTED. The check does not open the sources: make sure they are independent and support the tower identity, country, position, first lighting, tower height and service status.",
+  "brief": "Build the showcase record for South Foreland Lighthouse (GB). Use the upper lighthouse now cared for by the National Trust. Reconcile dates for the rebuilt tower with the heritage register and historical authority. Cover at least 4 topics in separate notes, with 2 or more notes supported by two publishers each.\n\nStart with https://www.nationaltrust.org.uk/visit/kent/south-foreland-lighthouse. Use at least 3 independent publishers. Follow docs/FORMAT.md and docs/QUALITY.md. Save only lights/l024.json, run node tools/desk-check/local.mjs lights/l024.json, and title the pull request l024.",
+  "acceptance": "For this showcase slot, submit lights/l024.json. Report this tower’s position within 750 m of its reference and within 5 km of the charted coast. Establish the standing tower’s first lighting, structural height in metres and service status. Cite 3–6 independent publishers, use one listed trusted host and use every source in a note. Cover at least 4 topics in separate notes, with 2 or more notes supported by two publishers each. Write 8–45 words per note, at least 6 distinct words and at least 3 word pairs new to this record. Use each topic once, up to 6 notes. Give the topic, source numbers and one sentence ending in a full stop. Meet the research distance floor of 55/100 against each record, or its own floor if higher. Place the pin more than 200 m from every accepted tower. Submit only the assigned JSON, up to 4,096 bytes. The local check must print ACCEPTED. The check does not open the sources. Verify each fact against the pages you cite.",
   "slot_path": "lights/l024.json",
   "check_kind": "auto",
-  "points": 30,
+  "points": 6,
   "depends_on": [],
   "references": [
     "https://www.nationaltrust.org.uk/visit/kent/south-foreland-lighthouse"
@@ -18,6 +18,31 @@
       51.140385
     ],
     "max_anchor_m": 750,
-    "min_sources": 3
+    "min_sources": 3,
+    "quality": {
+      "min_topics": 4,
+      "min_corroborated": 2,
+      "min_distance": 55
+    }
+  },
+  "detail": {
+    "summary": "Trace the rebuilt upper lighthouse at South Foreland through the National Trust account and heritage records. Reconcile its dates so the atlas distinguishes this tower from its neighbour and its predecessor.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 45,
+      "model": "heavy",
+      "why": "Trace several accounts of the standing tower, resolve dates or dimensions and independently corroborate two notes."
+    },
+    "preview": "thumbs/slot-l024.svg",
+    "needs": [
+      "Report this tower’s position within 750 m of its reference and within 5 km of the charted coast.",
+      "Establish the standing tower’s first lighting, structural height in metres and service status.",
+      "Cite 3–6 independent publishers, use one listed trusted host and use every source in a note.",
+      "Cover at least 4 topics in separate notes, with 2 or more notes supported by two publishers each.",
+      "Write 8–45 words per note, at least 6 distinct words and at least 3 word pairs new to this record.",
+      "Use each topic once, up to 6 notes. Give the topic, source numbers and one sentence ending in a full stop.",
+      "Meet the research distance floor of 55/100 against each record, or its own floor if higher.",
+      "Place the pin more than 200 m from every accepted tower. Submit only the assigned JSON, up to 4,096 bytes."
+    ]
   }
 }

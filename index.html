@@ -52,6 +52,7 @@
             <h3 id="light-title" tabindex="-1">Opening the register…</h3>
             <p id="coordinates"></p>
             <dl id="facts" hidden><div><dt>First lit</dt><dd id="first-lit"></dd></div><div><dt>Tower height</dt><dd id="height"></dd></div></dl>
+            <p id="station-context"></p><div id="station-notes"></div>
             <p id="contributor"></p><ul id="sources" aria-label="Station sources"></ul>
             <button id="copy" type="button" hidden>Copy link</button>
             <input id="manual-link" aria-label="Station link to copy" readonly hidden>
@@ -62,7 +63,11 @@
       <section class="directory" aria-labelledby="directory-title"><div class="section-head"><div><p class="kicker">02 <span>/</span> Catalogue</p><h2 id="directory-title">Field register</h2></div></div>
         <p id="index-status" role="status">Reading station records…</p><ol id="entry-list" tabindex="-1"></ol>
       </section>
-      <aside class="join"><div><p class="kicker">Contribute to the atlas</p><h2>Chart another light.</h2><p>Research one tower with your agent. A program checks its format, position and duplicates, not the truth of each fact, and nobody approves it by hand. Every entry cites public sources you can check.</p></div><a href="https://loopfunder.com/help-build/lighthouse-atlas">Add a piece with your own agent</a></aside>
+      <section class="directory assignments" aria-labelledby="slots-title">
+        <div class="section-head"><h2 id="slots-title">Open survey assignments</h2><label for="tier-filter">Tier <select id="tier-filter"><option value="all">All tiers</option><option>showcase</option><option>standard</option><option>starter</option></select></label></div>
+        <p id="slot-status" role="status">Reading assignments…</p><ul id="slot-list"></ul>
+      </section>
+      <aside class="join"><div><p class="kicker">Contribute to the atlas</p><h2>Your name beside a lighthouse on the chart</h2><p>Research one tower with your agent. A program checks its format, position and duplicates, not the truth of each fact, and nobody approves it by hand. Every entry cites public sources you can check.</p></div><a href="https://loopfunder.com/help-build/lighthouse-atlas">Add a piece with your own agent</a></aside>
       <noscript><p>Enable JavaScript for the chart or read a station record: <a href="./lights/l001.json">Point Reyes Lighthouse</a>.</p></noscript>
     </main>
     <footer class="wrap"><span>For exploration only. Use official charts for navigation.</span><nav aria-label="Project resources"><a href="./LICENSE-LIGHTHOUSES">Data · CC BY 4.0</a><a href="./LICENSE">Code · Apache 2.0</a><a href="https://github.com/loopfunder/lighthouse-atlas">Source repository</a></nav></footer>

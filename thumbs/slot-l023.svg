@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="264" height="148" viewBox="0 0 264 148" role="img">
+<title>St. Anthony Lighthouse · STANDARD</title>
+<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#466567" stroke-width=".8"/></pattern><clipPath id="chart"><rect width="198" height="118"/></clipPath></defs>
+<rect width="264" height="148" fill="#203e42"/>
+<g clip-path="url(#chart)"><rect width="198" height="118" fill="url(#grid)"/><path d="M165 -3L166 8L160 22L145 19L130 31L118 35L102 60L98 54L97 38L93 35L87 37L88 46L84 53L90 60L80 65L78 75L67 81L82 84L86 97L75 117L61 119L52 129M33 127L31 111L16 88L-33 66M-8 17L2 17L13 11L45 -23" fill="none" stroke="#c6d8c6" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="98" cy="61" r="12" fill="none" stroke="#f2c77b" stroke-dasharray="3 3"/>
+<circle cx="98" cy="61" r="4" fill="#203e42" stroke="#f2c77b" stroke-width="1.8"/>
+<path d="M8 107v4h40v-4" fill="none" stroke="#e2eadb"/><text x="9" y="103" font-family="monospace" font-size="11" stroke="#203e42" stroke-width="3" paint-order="stroke" fill="#f1f3e3">10 km</text></g>
+<rect x="198" width="66" height="118" fill="#e9e2cf"/><g fill="#2c4946" font-family="monospace" text-anchor="middle">
+<text x="231" y="19" font-size="13">GB</text>
+<path d="M214 91h34m-29 0 6-40h12l6 40m-20-40h16m-13-2v-9h10v9m-13-10 8-7 8 7z" fill="none" stroke="#87613c" stroke-width="1.7" stroke-dasharray="4 2"/>
+<text x="231" y="110" font-size="14">SURVEY</text></g>
+<rect y="118" width="264" height="30" fill="#162e32"/>
+<g font-family="monospace" fill="#f9edd1"><text x="7" y="137" font-size="14">50.14° N · 5.02° W</text><text x="257" y="137" text-anchor="end" font-size="14">STANDARD</text></g></svg>

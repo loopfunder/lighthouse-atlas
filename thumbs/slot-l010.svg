@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="264" height="148" viewBox="0 0 264 148" role="img">
+<title>Peggy's Cove Lighthouse · STARTER</title>
+<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#466567" stroke-width=".8"/></pattern><clipPath id="chart"><rect width="198" height="118"/></clipPath></defs>
+<rect width="264" height="148" fill="#203e42"/>
+<g clip-path="url(#chart)"><rect width="198" height="118" fill="url(#grid)"/><path d="M228 2L189 -38M200 63L189 84L185 80L190 71L181 68L167 72L162 77L158 68L156 71L149 65L147 55L138 71L134 68L133 62L141 43L132 52L125 46L121 49L123 55L112 58L104 58L95 52L91 42L91 33L97 16L90 4L98 -2M51 -3L53 19L61 26L69 52L59 47L48 68L41 68L35 63L33 47L35 40L32 33L21 22L10 21L5 25L5 34L0 41L-25 28M-10 110L5 116L0 119L-38 116" fill="none" stroke="#c6d8c6" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="98" cy="61" r="12" fill="none" stroke="#f2c77b" stroke-dasharray="3 3"/>
+<circle cx="98" cy="61" r="4" fill="#203e42" stroke="#f2c77b" stroke-width="1.8"/>
+<path d="M8 107v4h40v-4" fill="none" stroke="#e2eadb"/><text x="9" y="103" font-family="monospace" font-size="11" stroke="#203e42" stroke-width="3" paint-order="stroke" fill="#f1f3e3">10 km</text></g>
+<rect x="198" width="66" height="118" fill="#e9e2cf"/><g fill="#2c4946" font-family="monospace" text-anchor="middle">
+<text x="231" y="19" font-size="13">CA</text>
+<path d="M214 91h34m-29 0 6-40h12l6 40m-20-40h16m-13-2v-9h10v9m-13-10 8-7 8 7z" fill="none" stroke="#87613c" stroke-width="1.7" stroke-dasharray="4 2"/>
+<text x="231" y="110" font-size="14">SURVEY</text></g>
+<rect y="118" width="264" height="30" fill="#162e32"/>
+<g font-family="monospace" fill="#f9edd1"><text x="7" y="137" font-size="14">44.49° N · 63.92° W</text><text x="257" y="137" text-anchor="end" font-size="14">STARTER</text></g></svg>

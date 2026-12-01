@@ -8,6 +8,8 @@ const worldButton = byId('world');
 const focusButton = byId('focus');
 const list = byId('entry-list');
 const title = byId('light-title');
+const tierFilter = byId('tier-filter');
+let slots;
 const names = new Intl.DisplayNames(['en'], { type: 'region' });
 const metrics = new Intl.NumberFormat('en', { maximumFractionDigits: 4 });
 const regionName = (country) => names.of(country);
@@ -61,7 +63,9 @@ function renderDetails(announce = false) {
   byId('facts').hidden = false;
   byId('first-lit').textContent = String(selected.first_lit);
   byId('height').textContent = `${metrics.format(selected.height_m)} m`;
-  byId('contributor').textContent = `Contributed by ${selected.author}`;
+  renderStationNotes(selected);
+  byId('contributor').textContent = selected.author === 'unknown'
+    ? 'Contributor credit unavailable in this index' : `Contributed by ${selected.author}`;
   byId('sources').replaceChildren(...selected.sources.map((value, index) => {
     const url = sourceLink(value);
     const link = document.createElement('a');
@@ -75,6 +79,84 @@ function renderDetails(announce = false) {
     return li;
   }));
   if (announce) byId('selection-announcement').textContent = `${selected.name} selected`;
+}
+
+function element(tag, text, style) {
+  const node = document.createElement(tag);
+  if (style) node.className = style;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function chartImage(path) {
+  const img = element('img');
+  img.src = './' + path;
+  img.alt = '';
+  img.width = 264;
+  img.height = 148;
+  img.loading = 'lazy';
+  return img;
+}
+
+function renderStationNotes(station) {
+  const section = byId('station-notes');
+  const notes = Array.isArray(station.notes) ? station.notes : [];
+  section.replaceChildren();
+  if (notes.length) section.append(element('h4', station.curated ? 'Curator’s field notes' : 'Field notes'));
+  for (const note of notes) {
+    if (typeof note !== 'string') continue;
+    const [topic, numbers, body] = note.split(' | ');
+    if (!body || !numbers) continue;
+    const line = element('p');
+    line.append(element('strong', topic + ' '), document.createTextNode(body + ' '));
+    for (const number of numbers.split(',')) {
+      const target = Number(number) - 1;
+      if (!Number.isInteger(target) || !station.sources[target]) continue;
+      const ref = element('a', '[' + number + ']');
+      ref.href = sourceLink(station.sources[target]).href;
+      ref.rel = 'noreferrer';
+      ref.setAttribute('aria-label', topic + ' source ' + number);
+      line.append(ref);
+    }
+    section.append(line);
+  }
+  const others = entries.filter((other) => other.id !== station.id);
+  const nearestYear = others.sort((a, b) =>
+    Math.abs(a.first_lit - station.first_lit) - Math.abs(b.first_lit - station.first_lit))[0];
+  const text = byId('station-context');
+  text.replaceChildren();
+  if (nearestYear) {
+    const delta = station.first_lit - nearestYear.first_lit;
+    const when = delta === 0 ? 'in the same year as' :
+      `${Math.abs(delta)} ${Math.abs(delta) === 1 ? 'year' : 'years'} ${delta < 0 ? 'before' : 'after'}`;
+    const link = element('a', nearestYear.name);
+    link.href = '#' + nearestYear.id;
+    text.append('First lit ' + when + ' ', link, ', its closest contemporary in this register.');
+  }
+}
+
+function renderAssignments() {
+  const value = tierFilter.value;
+  const filtered = (slots ?? []).filter((slot) => value === 'all' || slot.tier === value);
+  const order = ['showcase', 'standard', 'starter'];
+  filtered.sort((a, b) => order.indexOf(a.tier) - order.indexOf(b.tier));
+  byId('slot-status').textContent = slots === undefined ? 'Assignment index unavailable.' :
+    `${filtered.length} open ${filtered.length === 1 ? 'assignment' : 'assignments'}`;
+  byId('slot-list').replaceChildren(...filtered.map((slot) => {
+    const card = element('li');
+    const details = element('details');
+    const requirements = element('ul');
+    for (const need of slot.needs) requirements.append(element('li', need));
+    details.append(element('summary', 'Survey requirements'), element('p', slot.effort.why), requirements);
+    const action = element('a', 'Add this piece with your own agent');
+    action.href = 'https://loopfunder.com/help-build/lighthouse-atlas';
+    card.append(chartImage(slot.preview),
+      element('p', slot.id + ' / ' + regionName(slot.country), 'record-meta'),
+      element('h3', slot.name), element('p', slot.summary),
+      element('p', `${slot.tier} · ${slot.effort.minutes} min · ${slot.effort.model} model`, 'slot-effort'),
+      details, action);
+    return card;
+  }));
 }
 
 function strokeLine(a, b) {
@@ -229,6 +311,8 @@ async function start() {
   void loadOutline();
   const atlas = await loadAtlas();
   entries = atlas.lights;
+  slots = atlas.slots;
+  renderAssignments();
   indexUnavailable = atlas.fallback && !entries.length;
   byId('light-count').textContent = indexUnavailable ? '—' : String(entries.length);
   byId('country-count').textContent = indexUnavailable ? '—' : String(new Set(entries.map((entry) => entry.country)).size);
@@ -237,9 +321,10 @@ async function start() {
   list.replaceChildren(...entries.map((entry) => {
     const link = document.createElement('a');
     link.href = `#${entry.id}`;
+    link.append(chartImage(`thumbs/${entry.id}.svg`));
     for (const [kind, text] of [
       ['meta', `${entry.id} / ${regionName(entry.country)}`], ['name', entry.name],
-      ['data', `First lit ${entry.first_lit} · ${entry.height_m} m`], ['by', `By ${entry.author}`],
+      ['data', `First lit ${entry.first_lit} · ${entry.height_m} m`], ['by', entry.author === 'unknown' ? 'Contributor credit unavailable' : `By ${entry.author}`],
     ]) {
       const field = document.createElement('span');
       field.className = `record-${kind}`;
@@ -262,6 +347,7 @@ async function start() {
   if (context) new ResizeObserver(draw).observe(canvas);
 }
 
+tierFilter.addEventListener('change', renderAssignments);
 worldButton.addEventListener('click', () => toggleFocus(false));
 inspect.addEventListener('click', (event) => {
   if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;

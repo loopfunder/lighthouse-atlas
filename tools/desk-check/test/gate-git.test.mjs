@@ -23,8 +23,9 @@ const project = {
 };
 
 const readFixture = (path) => JSON.parse(readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8'));
-const BASE_LIGHTHOUSE = readFixture('lights/l001.json');
-const GOOD_LIGHTHOUSE = readFixture('lights/l002.json');
+const BASE_LIGHTHOUSE = readFixture('test/fixtures/seeds/l001.json');
+const GOOD_LIGHTHOUSE = readFixture('test/fixtures/seeds/l002.json');
+const L001_ITEM = readFixture('desk/items/l001.json');
 const L002_ITEM = readFixture('desk/items/l002.json');
 
 function makeRepo(prChange, proj = project) {
@@ -75,10 +76,11 @@ function runRest({ root, scratch }, gateStatus, { existing, specs } = {}) {
   const baseSpecs = join(root, 'base-specs');
   mkdirSync(baseLights, { recursive: true });
   mkdirSync(baseSpecs, { recursive: true });
+  writeFileSync(join(root, 'legacy.json'), '[]');
   for (const [name, text] of Object.entries(existing ?? { 'l001.json': JSON.stringify(BASE_LIGHTHOUSE) })) {
     writeFileSync(join(baseLights, name), text);
   }
-  for (const [name, text] of Object.entries(specs ?? { 'l002.json': JSON.stringify(L002_ITEM) })) {
+  for (const [name, text] of Object.entries(specs ?? { 'l001.json': JSON.stringify(L001_ITEM), 'l002.json': JSON.stringify(L002_ITEM) })) {
     writeFileSync(join(baseSpecs, name), text);
   }
   const lighthouse =
@@ -269,7 +271,7 @@ test('real git: an ordinary added lighthouse passes end to end (gate, lighthouse
       assert.equal(JSON.parse(readFileSync(join(ctx.scratch, 'gate.json'), 'utf8')).kind, 'add');
       const rest = runRest(ctx, r.status);
       assert.equal(rest.lighthouse.status, 0, rest.lighthouse.stdout + rest.lighthouse.stderr);
-      assert.match(rest.lighthouse.stdout, /^ACCEPTED: l002 \(AU, first lit 1896, 39 m, active, \d+ m from coast, 2 sources\)$/m);
+      assert.match(rest.lighthouse.stdout, /^ACCEPTED: l002 \(AU, first lit 1896, 39 m, active, \d+ m from coast, 2 sources\)/m);
       assert.equal(rest.final.status, 0, rest.final.stdout + rest.final.stderr);
       assert.match(rest.final.stdout, /^ACCEPTED: l002$/m);
       // and the title rule still applies

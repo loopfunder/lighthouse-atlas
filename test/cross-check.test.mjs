@@ -9,11 +9,12 @@ const R = 6371008.8;
 const threshold = 5000;
 const record = {
   id: 'l004', name: 'Test Head Lighthouse', country: 'GB', latitude: 0, longitude: 0,
+  notes: ['history | 1,2 | The old tower guided ships into the port before electrification.', 'fabric | 1 | A granite stair rises to the iron gallery above the door.'],
   first_lit: 1811, height_m: 24.5, active: true,
   sources: ['https://trusted.atlas-fixture.com/light', 'https://archive.atlas-fixture.org/record'],
 };
 const anchor = [0, 0];
-const spec = { name: record.name, country: 'GB', anchor, max_anchor_m: 1000, min_sources: 2 };
+const spec = { quality: {min_topics:2, min_corroborated:1, min_distance:35}, name: record.name, country: 'GB', anchor, max_anchor_m: 1000, min_sources: 2 };
 const policy = { countries: { GB: [[-2, -2, 2, 2]], US: [[-3, -3, 3, 3]] },
   trusted: { 'trusted.atlas-fixture.com': 'authority', 'www.trusted.atlas-fixture.com': 'authority' } };
 const coast = [[[-1, 0], [1, 0]]];
@@ -158,7 +159,7 @@ test('item, country, coast, and inclusive 200 m copy checks are independent', as
   assert.match(run({ coast: [[[1, 1], [1, -1]]] }).reason, /coastline/);
   const unit = 180 / (Math.PI * R);
   for (const [distance, accepted] of [[0, false], [199.999, false], [200, false], [200.001, true]]) {
-    const result = run({ existing: [{ id: 'l001', latitude: 0, longitude: distance * unit }] });
+    const result = run({ existing: [{ id: 'l001', sources:['https://geography-fixture.org/other'], latitude: 0, longitude: distance * unit }] });
     assert.equal(result.accepted, accepted, `${distance} m: ${result.reason}`);
     if (!accepted) assert.match(result.reason, /l001.*200 m|200 m.*l001/);
   }
@@ -214,7 +215,7 @@ test('360 generated copy decisions agree with independent haversine distances', 
     const result = checkLighthouse(text({ latitude, longitude }), {
       ...options, spec: { ...spec, anchor: [longitude, latitude] }, policy: world,
       coast: [[[longitude, latitude], [wrap(longitude + 0.02), latitude]]],
-      existing: [{ id: 'l001', longitude: x, latitude: y }],
+      existing: [{ id: 'l001', sources:['https://geography-fixture.org/other'], longitude: x, latitude: y }],
     });
     assert.equal(result.accepted, !isCopy, `case ${i}: ${result.reason}`);
   }

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const checker = 'tools/desk-check/lighthouse.mjs';
 const final = 'tools/desk-check/final.mjs';
-const seed = JSON.parse(readFileSync(join(root, 'lights/l001.json')));
+const seed = JSON.parse(readFileSync(join(root, 'test/fixtures/seeds/l001.json')));
 const dir = join(root, 'scratch');
 const verdictAt = (out) => JSON.parse(readFileSync(join(out, 'verdict.json'), 'utf8'));
 const gate = { kind: 'add', file: 'submission.json', path: 'lights/l001.json', item_id: 'l001' };

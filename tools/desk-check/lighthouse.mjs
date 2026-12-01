@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,8 +44,9 @@ export function parseRecord(data, expectedId) {
     throw new Error(`invalid JSON: ${e.message}`);
   }
   if (!isObject(record)) throw new Error('entry must be a JSON object');
-  if (Object.keys(record).length !== FIELDS.length || !FIELDS.every((key) => Object.hasOwn(record, key))) {
-    throw new Error(`use exactly these fields: ${FIELDS.join(', ')}`);
+  const fieldCount = FIELDS.length + Number(Object.hasOwn(record, 'notes'));
+  if (Object.keys(record).length !== fieldCount || !FIELDS.every((key) => Object.hasOwn(record, key))) {
+    throw new Error(`use exactly these fields: ${FIELDS.join(', ')}, notes`);
   }
   if (typeof record.id !== 'string' || !ID.test(record.id) || record.id !== expectedId) {
     throw new Error('id must match the assigned slot (l001 through l033)');
@@ -59,6 +61,7 @@ export function parseRecord(data, expectedId) {
   if (!inRange(record.height_m, 1, 150)) throw new Error('height_m must be a number from 1 to 150 metres');
   if (typeof record.active !== 'boolean') throw new Error('active must be true or false');
   if (!Array.isArray(record.sources) || !inRange(record.sources.length, 2, 6)) throw new Error('sources must contain 2 to 6 links');
+  if (Object.hasOwn(record, 'notes')) parseNotes(record);
   return record;
 }
 
@@ -66,10 +69,103 @@ function validName(name) {
   return typeof name === 'string' && NAME.test(name) && name === name.trim() && name.normalize('NFC') === name;
 }
 
+const TOPICS = new Set(['history', 'position', 'fabric', 'optics', 'service', 'access']);
+const wordsIn = (text) => text.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+
+function shortfall(label, count, required) {
+  if (count < required) throw new Error(`${count} ${label}, this slot needs at least ${required} (add ${required - count})`);
+}
+
+function parseNotes(record) {
+  const lines = record.notes;
+  if (!Array.isArray(lines) || lines.length > 6) throw new Error('notes must be an array with at most 6 topic lines');
+  const topics = new Set();
+  const cited = new Set();
+  const phrases = new Set();
+  let corroborated = 0;
+  for (const [i, line] of lines.entries()) {
+    const parts = typeof line === 'string' ? line.split(' | ') : [];
+    const [topic, refs, prose] = parts;
+    if (parts.length !== 3 || !TOPICS.has(topic) || !/^[1-6](?:,[1-6]){0,5}$/.test(refs)) {
+      throw new Error(`note ${i+1} needs topic | source numbers | sentence as in docs/QUALITY.md`);
+    }
+    if (topics.has(topic)) throw new Error(`2 notes use ${topic}; use one note per topic`);
+    topics.add(topic);
+    const indices = refs.split(',').map(Number);
+    if (indices.some(n => n > record.sources.length) || new Set(indices).size !== indices.length) {
+      throw new Error(`note ${i+1} needs distinct source numbers from 1 to ${record.sources.length}`);
+    }
+    for (const n of indices) cited.add(n);
+    if (indices.length > 1) corroborated++;
+    if (!/^[\p{L}\p{N}][\p{L}\p{N}\p{M} .,;:()'’“”"\-–—%°/]*[.]$/u.test(prose)) {
+      throw new Error(`note ${i+1} needs plain text ending with a full stop`);
+    }
+    const words = wordsIn(prose);
+    if (words.length > 45) throw new Error(`note ${i+1} has ${words.length} words; remove ${words.length-45} to reach 45`);
+    shortfall(`words in note ${i+1}`, words.length, 8);
+    shortfall(`distinct words in note ${i+1}`, new Set(words).size, 6);
+    const pairs = new Set(words.slice(1).map((word, j) => words[j] + ' ' + word));
+    const fresh = [...pairs].filter(pair => !phrases.has(pair)).length;
+    shortfall(`new word pairs in note ${i+1}`, fresh, 3);
+    for (const pair of pairs) phrases.add(pair);
+  }
+  return { topics:topics.size, cited:cited.size, corroborated, phrases };
+}
+
+function documentSet(record) {
+  return new Set(record.sources.map(source => {
+    const url = sourceLink(source);
+    if (!url) throw new Error('base atlas has an invalid source page');
+    return url.hostname.replace(/^www\./, '') + url.pathname.replace(/\/+$/, '') + url.search;
+  }));
+}
+
+// Sørensen-Dice distance on sets, ignoring citation order and page fragments.
+function distanceScore(a, b) {
+  let shared = 0;
+  for (const key of a) if (b.has(key)) shared++;
+  return 100 * (1 - 2 * shared / (a.size + b.size));
+}
+
+function checkQuality(record, quality, existing) {
+  const profile = parseNotes({...record, notes:record.notes ?? []});
+  shortfall('research topics', profile.topics, quality.min_topics);
+  shortfall('corroborated notes', profile.corroborated, quality.min_corroborated);
+  shortfall('sources attached to a note', profile.cited, record.sources.length);
+  const pages = documentSet(record);
+  for (const peer of existing) {
+    const pageDistance = distanceScore(pages, documentSet(peer));
+    const score = peer.notes ?
+      0.8 * distanceScore(profile.phrases, parseNotes(peer).phrases) + 0.2 * pageDistance :
+      pageDistance;
+    const points = Math.floor(score + 1e-8);
+    const required = Math.max(quality.min_distance, peer.minDistance ?? 0);
+    if (points < required) {
+      throw new Error(`research distance to ${peer.id} is ${points}/100, this slot needs ${required} (short by ${required-points}); use independent tower-specific evidence`);
+    }
+  }
+}
+
+function readLegacy(specsDir) {
+  const entries = JSON.parse(readBoundedFile(join(specsDir, '..', 'legacy.json'), 4096, 'base legacy list'));
+  if (!Array.isArray(entries) || entries.length > MAX_RECORDS) throw new Error('base legacy list is invalid');
+  const hashes = new Map();
+  for (const entry of entries) {
+    if (!isObject(entry) || !ID.test(entry.id) || typeof entry.sha256 !== 'string' ||
+        !/^[a-f0-9]{64}$/.test(entry.sha256) || hashes.has(entry.id)) throw new Error('base legacy list is invalid');
+    hashes.set(entry.id, entry.sha256);
+  }
+  return hashes;
+}
+
 function validateSpec(spec) {
   if (!isObject(spec) || !validName(spec.name) ||
       typeof spec.country !== 'string' || !COUNTRY.test(spec.country) || !isPoint(spec.anchor) ||
       !Number.isInteger(spec.max_anchor_m) || !inRange(spec.max_anchor_m, 1, 2000) ||
+      !isObject(spec.quality) ||
+      !Number.isInteger(spec.quality.min_topics) || !inRange(spec.quality.min_topics, 2, 6) ||
+      !Number.isInteger(spec.quality.min_corroborated) || !inRange(spec.quality.min_corroborated, 1, spec.quality.min_topics) ||
+      !Number.isInteger(spec.quality.min_distance) || !inRange(spec.quality.min_distance, 1, 100) ||
       !Number.isInteger(spec.min_sources) || !inRange(spec.min_sources, 2, 6)) {
     throw new Error('base item spec is missing or invalid; ask the creator to fix it');
   }
@@ -96,7 +192,7 @@ export function validateSources(sources, trusted, minSources) {
   if (!hasTrusted) throw new Error('at least one source must use an exact trusted host listed in desk/geography.json');
 }
 
-export function checkLighthouse(data, { expectedId, spec, policy, coast, existing } = {}) {
+export function checkLighthouse(data, { expectedId, spec, policy, coast, existing, historical = false } = {}) {
   try {
     const record = parseRecord(data, expectedId);
     validateSpec(spec);
@@ -109,7 +205,7 @@ export function checkLighthouse(data, { expectedId, spec, policy, coast, existin
     if (!within(distanceMetres(point, spec.anchor), spec.max_anchor_m)) {
       throw new Error(`coordinates are more than ${spec.max_anchor_m} m from the reference location for this lighthouse`);
     }
-    validateSources(record.sources, policy.trusted, spec.min_sources);
+    validateSources(record.sources, policy.trusted, historical ? 2 : spec.min_sources);
     if (!Array.isArray(existing)) throw new Error('base entries are required for the copy check');
     if (existing.length > MAX_RECORDS) throw new Error('base entries too large to verify');
     for (const entry of existing) {
@@ -125,6 +221,7 @@ export function checkLighthouse(data, { expectedId, spec, policy, coast, existin
     if (!within(distance, COAST_LIMIT_M)) {
       throw new Error(`coordinates are more than ${COAST_LIMIT_M / 1000} km from the bundled coastline; verify the tower's position`);
     }
+    if (!historical) checkQuality(record, spec.quality, existing);
     const stats = {
       country: record.country, first_lit: record.first_lit, height_m: record.height_m,
       active: record.active, coast_m: Math.round(distance), sources: record.sources.length,
@@ -154,11 +251,19 @@ export function loadSpec(specsDir, id) {
   return item.spec;
 }
 
-function loadExisting(dir, skipId) {
+const digest = data => createHash('sha256').update(data).digest('hex');
+
+function loadExisting(dir, skipId, legacy, specsDir) {
   const names = readdirSync(dir).filter((name) => FILE.test(name)).sort();
   return names.filter((name) => name !== `${skipId}.json`).map((name) => {
     try {
-      return parseRecord(readRecordFile(join(dir, name)), basename(name, '.json'));
+      const data = readRecordFile(join(dir, name));
+      const peer = parseRecord(data, basename(name, '.json'));
+      if (legacy.get(peer.id) !== digest(data)) {
+        if (!peer.notes) throw new Error('unlisted historical record');
+        peer.minDistance = loadSpec(specsDir, peer.id).quality.min_distance;
+      }
+      return peer;
     } catch {
       throw new Error(`base entry ${name} is invalid; ask the creator to fix it`);
     }
@@ -166,7 +271,7 @@ function loadExisting(dir, skipId) {
 }
 
 export function checkWithBase(data, { itemId, root = ROOT, specsDir = join(root, 'desk', 'items'),
-  existingDir = join(root, 'lights'), skipId } = {}) {
+  existingDir = join(root, 'lights'), skipId, catalogueReadback = false } = {}) {
   try {
     const spec = loadSpec(specsDir, itemId);
     const policy = JSON.parse(readFileSync(join(root, 'desk', 'geography.json'), 'utf8'));
@@ -178,8 +283,11 @@ export function checkWithBase(data, { itemId, root = ROOT, specsDir = join(root,
       if (error.code === 'ERR_BUFFER_TOO_LARGE') throw new Error('base coastline too large to verify (maximum 5 MiB expanded)');
       throw new Error('base coastline could not be loaded; ask the creator to fix it');
     }
-    const existing = loadExisting(existingDir, skipId);
-    return checkLighthouse(data, { expectedId: itemId, spec, policy, coast, existing });
+    const legacy = readLegacy(specsDir);
+    const existing = loadExisting(existingDir, skipId, legacy, specsDir);
+    // Only registry publication sets catalogueReadback. Local checks also ignore the candidate path.
+    const historical = catalogueReadback && skipId === itemId && legacy.get(itemId) === digest(data);
+    return checkLighthouse(data, { expectedId: itemId, spec, policy, coast, existing, historical });
   } catch (e) {
     return reject(safeText(e.message), itemId);
   }

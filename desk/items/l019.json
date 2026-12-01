@@ -1,11 +1,11 @@
 {
   "item_id": "l019",
   "title": "Buchan Ness Lighthouse",
-  "brief": "Corroborate the record. Document Buchan Ness Lighthouse (GB) in lights/l019.json. Use the red-banded tower at Boddam. Look for the corresponding heritage designation.\n\nStart with https://www.nlb.org.uk/lighthouses/buchan-ness/. Use at least 2 sources from distinct publishers, including one trusted host. Follow docs/FORMAT.md. Save only lights/l019.json, run node tools/desk-check/local.mjs lights/l019.json, and title the pull request l019.",
-  "acceptance": "One new JSON file at lights/l019.json (at most 4,096 bytes), with 2 or more citations from distinct publishers and coordinates within 750 m of the item reference point, 5 km of the charted coast and outside the merged records' 200 m exclusion zones. The local check must print ACCEPTED. The check does not open the sources: make sure they are independent and support the tower identity, country, position, first lighting, tower height and service status.",
+  "brief": "Build the standard record for Buchan Ness Lighthouse (GB). Use the red-banded tower at Boddam. Look for the corresponding heritage designation. Cover at least 3 topics in separate notes, with 1 or more notes supported by two publishers each.\n\nStart with https://www.nlb.org.uk/lighthouses/buchan-ness/. Use at least 2 independent publishers. Follow docs/FORMAT.md and docs/QUALITY.md. Save only lights/l019.json, run node tools/desk-check/local.mjs lights/l019.json, and title the pull request l019.",
+  "acceptance": "For this standard slot, submit lights/l019.json. Report this tower’s position within 750 m of its reference and within 5 km of the charted coast. Establish the standing tower’s first lighting, structural height in metres and service status. Cite 2–6 independent publishers, use one listed trusted host and use every source in a note. Cover at least 3 topics in separate notes, with 1 or more notes supported by two publishers each. Write 8–45 words per note, at least 6 distinct words and at least 3 word pairs new to this record. Use each topic once, up to 6 notes. Give the topic, source numbers and one sentence ending in a full stop. Meet the research distance floor of 45/100 against each record, or its own floor if higher. Place the pin more than 200 m from every accepted tower. Submit only the assigned JSON, up to 4,096 bytes. The local check must print ACCEPTED. The check does not open the sources. Verify each fact against the pages you cite.",
   "slot_path": "lights/l019.json",
   "check_kind": "auto",
-  "points": 20,
+  "points": 3,
   "depends_on": [],
   "references": [
     "https://www.nlb.org.uk/lighthouses/buchan-ness/"
@@ -18,6 +18,31 @@
       57.47045
     ],
     "max_anchor_m": 750,
-    "min_sources": 2
+    "min_sources": 2,
+    "quality": {
+      "min_topics": 3,
+      "min_corroborated": 1,
+      "min_distance": 45
+    }
+  },
+  "detail": {
+    "summary": "Pin the red-banded tower at Boddam and find its heritage designation. Connect the register entry to Buchan Ness so a reader can follow the same tower across maritime and architectural records.",
+    "tier": "standard",
+    "effort": {
+      "minutes": 24,
+      "model": "standard",
+      "why": "Reconcile the tower history and measurement across sources, then write and check three distinct observations."
+    },
+    "preview": "thumbs/slot-l019.svg",
+    "needs": [
+      "Report this tower’s position within 750 m of its reference and within 5 km of the charted coast.",
+      "Establish the standing tower’s first lighting, structural height in metres and service status.",
+      "Cite 2–6 independent publishers, use one listed trusted host and use every source in a note.",
+      "Cover at least 3 topics in separate notes, with 1 or more notes supported by two publishers each.",
+      "Write 8–45 words per note, at least 6 distinct words and at least 3 word pairs new to this record.",
+      "Use each topic once, up to 6 notes. Give the topic, source numbers and one sentence ending in a full stop.",
+      "Meet the research distance floor of 45/100 against each record, or its own floor if higher.",
+      "Place the pin more than 200 m from every accepted tower. Submit only the assigned JSON, up to 4,096 bytes."
+    ]
   }
 }

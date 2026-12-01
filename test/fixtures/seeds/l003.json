@@ -1,0 +1,22 @@
+{
+  "id": "l003",
+  "name": "Ardnamurchan Lighthouse",
+  "country": "GB",
+  "latitude": 56.726983,
+  "longitude": -6.226117,
+  "first_lit": 1849,
+  "height_m": 35,
+  "active": true,
+  "sources": [
+    "https://www.nlb.org.uk/lighthouses/ardnamurchan/",
+    "https://portal.historicenvironment.scot/designation/LB521",
+    "https://www.ardnamurchanlighthouse.com/the-lighthouse/"
+  ],
+  "notes": [
+    "fabric | 2,3 | The granite for the tower crossed the water from Mull before masons shaped it at Ardnamurchan.",
+    "service | 1,3 | The community owns the former keepers’ buildings while the Northern Lighthouse Board still operates the tower.",
+    "optics | 1 | Mariners see two flashes in each twenty second cycle from a light rated to reach eighteen nautical miles.",
+    "history | 1 | During the 1852 storm the sea swept away part of the road and broke up the keepers’ boat.",
+    "position | 1,3 | The tower rises thirty five metres from its base and carries its light fifty five metres above the sea."
+  ]
+}

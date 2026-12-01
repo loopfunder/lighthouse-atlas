@@ -1,0 +1,21 @@
+{
+  "id": "l027",
+  "name": "Pigeon Point Lighthouse",
+  "country": "US",
+  "latitude": 37.1818,
+  "longitude": -122.3934,
+  "first_lit": 1872,
+  "height_m": 35.05,
+  "active": true,
+  "sources": [
+    "https://www.parks.ca.gov/NewsRelease/1232",
+    "https://www.history.uscg.mil/Browse-by-Topic/Assets/Land/All/Article/1975418/pigeon-point-lighthouse/",
+    "https://tile.loc.gov/storage-services/master/pnp/habshaer/ca/ca0800/ca0833/data/ca0833data.pdf#page=2"
+  ],
+  "notes": [
+    "history | 1,2 | The light entered service in 1872 on the headland named for the wreck of the Carrier Pigeon.",
+    "optics | 2 | The lantern housed a first-order lens, the largest class used for coastal lights.",
+    "fabric | 3 | Surveyors recorded a brick tower measuring more than twenty-three feet across at its base.",
+    "access | 1 | Falling pieces of iron and brick forced the park to close the tower to visitors in 2001."
+  ]
+}

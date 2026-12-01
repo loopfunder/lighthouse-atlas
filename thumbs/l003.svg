@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="264" height="148" viewBox="0 0 264 148" role="img">
+<title>Ardnamurchan Lighthouse · IN SERVICE</title>
+<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#466567" stroke-width=".8"/></pattern><clipPath id="chart"><rect width="198" height="118"/></clipPath></defs>
+<rect width="264" height="148" fill="#203e42"/>
+<g clip-path="url(#chart)"><rect width="198" height="118" fill="url(#grid)"/><path d="M189 139L152 109L151 99L157 94L169 93L186 99L192 106L194 102L186 95L186 90L212 73M214 67L178 84L164 78L147 79L129 74L123 75L114 83L102 78L96 70L96 60L101 60L109 49L147 45L162 35L189 52L188 43L181 39L181 35L192 39L201 32M213 35L194 26L190 21L189 16L193 12L218 9M161 142L151 118L145 109L137 108L139 100L124 94L116 94L99 103L99 112L97 114L91 108L83 114L74 115L82 130M41 83L43 78L34 78L17 88L9 94L-5 116M3 129L16 118L25 106L32 102L41 83" fill="none" stroke="#c6d8c6" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="98" cy="61" r="12" fill="none" stroke="#f2c77b"/>
+<circle cx="98" cy="61" r="4" fill="#f2c77b" stroke="#f2c77b" stroke-width="1.8"/>
+<path d="M8 107v4h40v-4" fill="none" stroke="#e2eadb"/><text x="9" y="103" font-family="monospace" font-size="11" stroke="#203e42" stroke-width="3" paint-order="stroke" fill="#f1f3e3">10 km</text></g>
+<rect x="198" width="66" height="118" fill="#e9e2cf"/><g fill="#2c4946" font-family="monospace" text-anchor="middle">
+<text x="231" y="19" font-size="13">GB</text>
+<path d="M214 28v63m0-63h4m-4 21h4m-4 21h4m-4 21h4" fill="none" stroke="#b1ac94"/>
+<path d="M220 91h25m-13 0V76.3m-6 0h12" fill="none" stroke="#87613c" stroke-width="2"/>
+<text x="231" y="110" font-size="14">35 m</text></g>
+<rect y="118" width="264" height="30" fill="#162e32"/>
+<g font-family="monospace" fill="#f9edd1"><text x="7" y="137" font-size="14">56.73° N · 6.23° W</text><text x="257" y="137" text-anchor="end" font-size="14">1849</text></g></svg>

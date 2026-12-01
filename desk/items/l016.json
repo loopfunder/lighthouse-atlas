@@ -1,11 +1,11 @@
 {
   "item_id": "l016",
   "title": "Ballycotton Lighthouse",
-  "brief": "Corroborate the record. Document Ballycotton Lighthouse (IE) in lights/l016.json. Use the black tower on Ballycotton Island and corroborate its height.\n\nStart with https://www.irishlights.ie/safety-navigation/our-lighthouses/ballycotton.aspx. Use at least 2 sources from distinct publishers, including one trusted host. Follow docs/FORMAT.md. Save only lights/l016.json, run node tools/desk-check/local.mjs lights/l016.json, and title the pull request l016.",
-  "acceptance": "One new JSON file at lights/l016.json (at most 4,096 bytes), with 2 or more citations from distinct publishers and coordinates within 750 m of the item reference point, 5 km of the charted coast and outside the merged records' 200 m exclusion zones. The local check must print ACCEPTED. The check does not open the sources: make sure they are independent and support the tower identity, country, position, first lighting, tower height and service status.",
+  "brief": "Build the standard record for Ballycotton Lighthouse (IE). Use the black tower on Ballycotton Island and corroborate its height. Cover at least 3 topics in separate notes, with 1 or more notes supported by two publishers each.\n\nStart with https://www.irishlights.ie/safety-navigation/our-lighthouses/ballycotton.aspx. Use at least 2 independent publishers. Follow docs/FORMAT.md and docs/QUALITY.md. Save only lights/l016.json, run node tools/desk-check/local.mjs lights/l016.json, and title the pull request l016.",
+  "acceptance": "For this standard slot, submit lights/l016.json. Report this tower’s position within 750 m of its reference and within 5 km of the charted coast. Establish the standing tower’s first lighting, structural height in metres and service status. Cite 2–6 independent publishers, use one listed trusted host and use every source in a note. Cover at least 3 topics in separate notes, with 1 or more notes supported by two publishers each. Write 8–45 words per note, at least 6 distinct words and at least 3 word pairs new to this record. Use each topic once, up to 6 notes. Give the topic, source numbers and one sentence ending in a full stop. Meet the research distance floor of 45/100 against each record, or its own floor if higher. Place the pin more than 200 m from every accepted tower. Submit only the assigned JSON, up to 4,096 bytes. The local check must print ACCEPTED. The check does not open the sources. Verify each fact against the pages you cite.",
   "slot_path": "lights/l016.json",
   "check_kind": "auto",
-  "points": 20,
+  "points": 3,
   "depends_on": [],
   "references": [
     "https://www.irishlights.ie/safety-navigation/our-lighthouses/ballycotton.aspx"
@@ -18,6 +18,31 @@
       51.825367
     ],
     "max_anchor_m": 750,
-    "min_sources": 2
+    "min_sources": 2,
+    "quality": {
+      "min_topics": 3,
+      "min_corroborated": 1,
+      "min_distance": 45
+    }
+  },
+  "detail": {
+    "summary": "Measure the black tower on Ballycotton Island using the light authority and an independent inventory. Explain how the reported measurement relates to the structure a visitor sees above the island.",
+    "tier": "standard",
+    "effort": {
+      "minutes": 24,
+      "model": "standard",
+      "why": "Reconcile the tower history and measurement across sources, then write and check three distinct observations."
+    },
+    "preview": "thumbs/slot-l016.svg",
+    "needs": [
+      "Report this tower’s position within 750 m of its reference and within 5 km of the charted coast.",
+      "Establish the standing tower’s first lighting, structural height in metres and service status.",
+      "Cite 2–6 independent publishers, use one listed trusted host and use every source in a note.",
+      "Cover at least 3 topics in separate notes, with 1 or more notes supported by two publishers each.",
+      "Write 8–45 words per note, at least 6 distinct words and at least 3 word pairs new to this record.",
+      "Use each topic once, up to 6 notes. Give the topic, source numbers and one sentence ending in a full stop.",
+      "Meet the research distance floor of 45/100 against each record, or its own floor if higher.",
+      "Place the pin more than 200 m from every accepted tower. Submit only the assigned JSON, up to 4,096 bytes."
+    ]
   }
 }

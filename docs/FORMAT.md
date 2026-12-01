@@ -4,6 +4,12 @@ Pick an item from `desk/items/`. It names one tower, its country, an approximate
 position and a starting source. Add just the item's `slot_path`, a UTF-8 JSON file under
 `lights/`. Open the pull request with the item id as its title.
 
+Read the [research quality floor](QUALITY.md) for the topic, corroboration and distance requirements of your slot.
+
+**Your name beside a lighthouse on the chart**
+
+The atlas shows your public handle beside the accepted lighthouse entry where visitors find its history and sources. The credit stays with that entry and appears on your contributor page.
+
 ## Fields
 
 | Field | What to write |
@@ -17,8 +23,9 @@ position and a starting source. Add just the item's `slot_path`, a UTF-8 JSON fi
 | `height_m` | Tower height in metres, 1 through 150 inclusive. Measure the structure above its base through the top of the lantern when present. If the authority reports a structural tower height, use its measurement and cite it. For feet, multiply by 0.3048 and round to the source's useful precision. |
 | `active` | JSON boolean. Use `true` if this tower is still in service as an aid to navigation, including a modern beacon in the tower. Use `false` if it has been withdrawn or replaced by a beacon on a different structure. Temporary outages and visitor access are separate facts. |
 | `sources` | Array of 2–6 direct HTTPS links from distinct publishers. The assigned item can require at least 3. At least one link must use an exact trusted host from `desk/geography.json`. |
+| `notes` | Array of field notes. Give each a distinct topic, the 1-based numbers of its supporting sources, and an original observation. Follow the delimiters in the example and the limits in [QUALITY.md](QUALITY.md). |
 
-These nine fields are required and exhaustive. The checker rejects an empty file, a UTF-8 byte
+New submissions require all ten fields. Publication recognizes the exact historical records listed in the trusted base checkout’s [legacy register](../desk/legacy.json). The checker rejects an empty file, a UTF-8 byte
 order mark, malformed UTF-8, NUL, anything over 4,096 bytes, invalid JSON, objects or arrays beyond
 depth 2, duplicate keys even when escaped, reserved keys `__proto__`, `constructor` and
 `prototype`, and numbers that cannot be represented as finite JSON numbers. JSON field order and
@@ -26,8 +33,7 @@ normal JSON whitespace are immaterial. Numeric tests use JavaScript binary64 val
 
 ## Example
 
-This seeded entry describes the original Point Reyes tower. The second link gives its height as 37
-feet to the top of the lantern.
+This teaching edition of Point Reyes separates the retired light from the working station and ties each observation to its source.
 
 ```json
 {
@@ -42,6 +48,11 @@ feet to the top of the lantern.
   "sources": [
     "https://www.nps.gov/places/point-reyes-lighthouse.htm",
     "https://www.history.uscg.mil/Browse-by-Topic/Assets/Land/Lighthouses-Light-Stations/Article/1976532/point-reyes-lighthouse/"
+  ],
+  "notes": [
+    "service | 1,2 | The iron tower went dark in 1975 after serving ships rounding Point Reyes for 105 years.",
+    "fabric | 2 | Sixteen iron faces enclose the lantern tower, whose frame is bolted directly to the rock.",
+    "position | 1 | Ships sailing north from San Francisco Bay must round a headland that reaches ten miles out to sea."
   ]
 }
 ```
@@ -100,7 +111,7 @@ without copying prose, photos or third-party bulk datasets.
 With Node 22 and this checkout, run the command using your assigned path.
 
 ```sh
-node tools/desk-check/local.mjs lights/l004.json
+node tools/desk-check/local.mjs lights/l007.json
 ```
 
 The last line should start with `ACCEPTED:` and show country, year, tower height, service

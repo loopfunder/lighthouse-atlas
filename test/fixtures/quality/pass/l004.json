@@ -1,0 +1,18 @@
+{
+  "id": "l004",
+  "name": "Portland Bill Lighthouse",
+  "country": "GB",
+  "latitude": 50.514133,
+  "longitude": -2.4564,
+  "first_lit": 1906,
+  "height_m": 41,
+  "active": true,
+  "sources": [
+    "https://www.trinityhouse.co.uk/lighthouses-and-lightvessels/portland-bill-lighthouse",
+    "https://historicengland.org.uk/listing/the-list/list-entry/1280498"
+  ],
+  "notes": [
+    "history | 1,2 | In 1906 the single tower took over the work of the older high and low lights at Portland Bill.",
+    "fabric | 2 | An iron balcony wraps around the lantern in twelve bays above the tapering shaft."
+  ]
+}

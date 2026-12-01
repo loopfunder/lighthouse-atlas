@@ -1,0 +1,19 @@
+{
+  "id": "l002",
+  "name": "Cape Leeuwin Lighthouse",
+  "country": "AU",
+  "latitude": -34.374833,
+  "longitude": 115.136333,
+  "first_lit": 1896,
+  "height_m": 39,
+  "active": true,
+  "sources": [
+    "https://www.amsa.gov.au/safety-navigation/navigation-systems/cape-leeuwin-lighthouse-heritage-management-plan",
+    "https://inherit.dplh.wa.gov.au/public/inventory/details/7f85a6ae-2b40-4efd-8189-22f40df1a0c7"
+  ],
+  "notes": [
+    "fabric | 1,2 | Building stone came from the cape itself, keeping the supply of masonry close to the tower site.",
+    "optics | 2 | A weight descended inside a hollow central column to drive the mechanism that turned the lantern.",
+    "history | 2 | The opening ceremony left a physical record when newspapers and coins were buried beneath the foundation stone."
+  ]
+}

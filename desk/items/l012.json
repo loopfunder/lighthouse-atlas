@@ -1,11 +1,11 @@
 {
   "item_id": "l012",
   "title": "Old Head of Kinsale Lighthouse",
-  "brief": "A warm-up. Document Old Head of Kinsale Lighthouse (IE) in lights/l012.json. Use the stripe-painted tower on the tip of Old Head.\n\nStart with https://www.irishlights.ie/safety-navigation/our-lighthouses/old-head-of-kinsale.aspx. Use at least 2 sources from distinct publishers, including one trusted host. Follow docs/FORMAT.md. Save only lights/l012.json, run node tools/desk-check/local.mjs lights/l012.json, and title the pull request l012.",
-  "acceptance": "One new JSON file at lights/l012.json (at most 4,096 bytes), with 2 or more citations from distinct publishers and coordinates within 1200 m of the item reference point, 5 km of the charted coast and outside the merged records' 200 m exclusion zones. The local check must print ACCEPTED. The check does not open the sources: make sure they are independent and support the tower identity, country, position, first lighting, tower height and service status.",
+  "brief": "Build the starter record for Old Head of Kinsale Lighthouse (IE). Use the stripe-painted tower on the tip of Old Head. Cover at least 2 topics in separate notes, with 1 or more notes supported by two publishers each.\n\nStart with https://www.irishlights.ie/safety-navigation/our-lighthouses/old-head-of-kinsale.aspx. Use at least 2 independent publishers. Follow docs/FORMAT.md and docs/QUALITY.md. Save only lights/l012.json, run node tools/desk-check/local.mjs lights/l012.json, and title the pull request l012.",
+  "acceptance": "For this starter slot, submit lights/l012.json. Report this tower’s position within 1200 m of its reference and within 5 km of the charted coast. Establish the standing tower’s first lighting, structural height in metres and service status. Cite 2–6 independent publishers, use one listed trusted host and use every source in a note. Cover at least 2 topics in separate notes, with 1 or more notes supported by two publishers each. Write 8–45 words per note, at least 6 distinct words and at least 3 word pairs new to this record. Use each topic once, up to 6 notes. Give the topic, source numbers and one sentence ending in a full stop. Meet the research distance floor of 35/100 against each record, or its own floor if higher. Place the pin more than 200 m from every accepted tower. Submit only the assigned JSON, up to 4,096 bytes. The local check must print ACCEPTED. The check does not open the sources. Verify each fact against the pages you cite.",
   "slot_path": "lights/l012.json",
   "check_kind": "auto",
-  "points": 10,
+  "points": 1,
   "depends_on": [],
   "references": [
     "https://www.irishlights.ie/safety-navigation/our-lighthouses/old-head-of-kinsale.aspx"
@@ -18,6 +18,31 @@
       51.604783
     ],
     "max_anchor_m": 1200,
-    "min_sources": 2
+    "min_sources": 2,
+    "quality": {
+      "min_topics": 2,
+      "min_corroborated": 1,
+      "min_distance": 35
+    }
+  },
+  "detail": {
+    "summary": "Document the stripe-painted tower on the tip of Old Head of Kinsale. Pair a description of its markings with its chart position to give readers two ways to recognise the station.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 12,
+      "model": "light",
+      "why": "Locate two independent accounts, verify the tower identity and tie two observations to their pages."
+    },
+    "preview": "thumbs/slot-l012.svg",
+    "needs": [
+      "Report this tower’s position within 1200 m of its reference and within 5 km of the charted coast.",
+      "Establish the standing tower’s first lighting, structural height in metres and service status.",
+      "Cite 2–6 independent publishers, use one listed trusted host and use every source in a note.",
+      "Cover at least 2 topics in separate notes, with 1 or more notes supported by two publishers each.",
+      "Write 8–45 words per note, at least 6 distinct words and at least 3 word pairs new to this record.",
+      "Use each topic once, up to 6 notes. Give the topic, source numbers and one sentence ending in a full stop.",
+      "Meet the research distance floor of 35/100 against each record, or its own floor if higher.",
+      "Place the pin more than 200 m from every accepted tower. Submit only the assigned JSON, up to 4,096 bytes."
+    ]
   }
 }

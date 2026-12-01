@@ -2,6 +2,6 @@
 // local copy of the very slot we were asked to check.
 import { checkWithBase } from './lighthouse.mjs';
 
-export async function runTemplateCheck({ text, itemId, root }) {
-  return checkWithBase(text, { itemId, root, skipId: itemId });
+export async function runTemplateCheck({ text, itemId, root, catalogueReadback = false }) {
+  return checkWithBase(text, { itemId, root, skipId: itemId, catalogueReadback });
 }

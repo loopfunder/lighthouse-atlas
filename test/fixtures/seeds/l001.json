@@ -1,0 +1,19 @@
+{
+  "id": "l001",
+  "name": "Point Reyes Lighthouse",
+  "country": "US",
+  "latitude": 37.9956,
+  "longitude": -123.0232,
+  "first_lit": 1870,
+  "height_m": 11.3,
+  "active": false,
+  "sources": [
+    "https://www.nps.gov/places/point-reyes-lighthouse.htm",
+    "https://www.history.uscg.mil/Browse-by-Topic/Assets/Land/Lighthouses-Light-Stations/Article/1976532/point-reyes-lighthouse/"
+  ],
+  "notes": [
+    "service | 1,2 | The iron tower went dark in 1975 after serving ships rounding Point Reyes for 105 years.",
+    "fabric | 2 | Sixteen iron faces enclose the lantern tower, whose frame is bolted directly to the rock.",
+    "position | 1 | Ships sailing north from San Francisco Bay must round a headland that reaches ten miles out to sea."
+  ]
+}

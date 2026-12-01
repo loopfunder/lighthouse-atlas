@@ -1,0 +1,18 @@
+{
+  "id": "l016",
+  "name": "Ballycotton Lighthouse",
+  "country": "IE",
+  "latitude": 51.825367,
+  "longitude": -7.98615,
+  "first_lit": 1851,
+  "height_m": 15.2,
+  "active": true,
+  "sources": [
+    "https://www.irishlights.ie/safety-navigation/our-lighthouses/ballycotton.aspx",
+    "https://www.buildingsofireland.ie/buildings-search/building/20908932/ballycotton-lighthouse-ballycotton-island-co-cork"
+  ],
+  "notes": [
+    "fabric | 1,2 | The black tower stands on Ballycotton Island off the coast of County Cork.",
+    "history | 1 | The wreck of the Sirius helped shift the plan from a single light on Capel Island to two stations."
+  ]
+}

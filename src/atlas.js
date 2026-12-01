@@ -28,7 +28,18 @@ export async function loadAtlas(fetcher = fetch) {
         new Set(index.lights.map((light) => light.id)).size !== index.lights.length) {
       throw new Error('invalid atlas index');
     }
-    return { lights: index.lights, fallback: false };
+    const atlas = { lights: index.lights, fallback: false };
+    if (Array.isArray(index.slots)) {
+      const filled = new Set(index.lights.map((light) => light.id));
+      atlas.slots = index.slots.filter((slot) => slot && ID.test(slot.id) && !filled.has(slot.id) &&
+        /^[A-Z]{2}$/.test(slot.country) && typeof slot.name === 'string' &&
+        ['starter', 'standard', 'showcase'].includes(slot.tier) &&
+        [`thumbs/${slot.id}.svg`, `thumbs/slot-${slot.id}.svg`].includes(slot.preview) &&
+        typeof slot.summary === 'string' && typeof slot.effort?.why === 'string' &&
+        Number.isInteger(slot.effort.minutes) && ['light', 'standard', 'heavy'].includes(slot.effort.model) &&
+        Array.isArray(slot.needs) && slot.needs.every((need) => typeof need === 'string'));
+    }
+    return atlas;
   } catch {
     const records = await Promise.allSettled(seeds.map(async (id) => {
       const light = await readJSON(fetcher, `./lights/${id}.json`);

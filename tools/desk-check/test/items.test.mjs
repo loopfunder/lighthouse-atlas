@@ -3,71 +3,85 @@ import test from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 import { matchSlot, loadProject } from '../lib/common.mjs';
-import { checkWithBase, loadSpec, readRecordFile } from '../lighthouse.mjs';
-import { distanceMetres } from '../lib/geography.mjs';
+import { checkLighthouse, loadSpec } from '../lighthouse.mjs';
+import { coastlineDistanceMetres, distanceMetres, insideCountry } from '../lib/geography.mjs';
 import { sourceLink } from '../../../src/source-link.js';
 
-const root = fileURLToPath(new URL('../../../', import.meta.url));
-const dir = new URL('../../../desk/items/', import.meta.url);
+const root = new URL('../../../', import.meta.url);
+const dir = new URL('desk/items/', root);
 const file = (i) => `l${String(i).padStart(3, '0')}.json`;
-const read = (name) => JSON.parse(readFileSync(new URL(name, dir)));
-const run = (...args) => spawnSync(process.execPath, args, { cwd: root, encoding: 'utf8' });
+const read = (path) => JSON.parse(readFileSync(new URL(path, root)));
+const items = readdirSync(dir).sort().map(name => read(`desk/items/${name}`));
+const policy = read('desk/geography.json');
+const coast = JSON.parse(gunzipSync(readFileSync(new URL('desk/coastline.json.gz', root))));
 
-test('the deterministic generator reproduces every named item', () => {
-  const result = run('tools/desk-check/make-items.mjs', '--check');
-  assert.equal(result.status, 0, result.stdout + result.stderr);
+test('the deterministic generator reproduces all 33 named assignments', () => {
+  const run = spawnSync(process.execPath, ['tools/desk-check/make-items.mjs', '--check'], { cwd: root, encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.deepEqual(readdirSync(dir).sort(), Array.from({ length: 33 }, (_, i) => file(i + 1)));
-  const project = loadProject(fileURLToPath(new URL('../project.json', dir)));
-  const counts = { 10: 0, 20: 0, 30: 0 };
-  const titles = new Set();
-  for (let i = 1; i <= 33; i++) {
-    const item = read(file(i));
+  const project = loadProject(fileURLToPath(new URL('desk/project.json', root)));
+  assert.equal(new Set(items.map(item => item.title)).size, 33);
+  for (const item of items) {
     assert.equal(matchSlot(project, item.slot_path)?.itemId, item.item_id);
     assert.equal(item.check_kind, 'auto');
     assert.ok(item.brief.includes(item.spec.name));
     assert.ok(item.acceptance.includes('The check does not open the sources'));
     assert.ok(item.references.every(sourceLink));
-    const loaded = loadSpec(fileURLToPath(dir), item.item_id);
-    assert.deepEqual(loaded, item.spec);
-    assert.ok(!titles.has(loaded.name));
-    titles.add(loaded.name);
-    if (i > 3) counts[item.points]++;
+    assert.deepEqual(loadSpec(fileURLToPath(dir), item.item_id), item.spec);
   }
-  assert.deepEqual(counts, { 10: 10, 20: 10, 30: 10 });
   for (const invalid of ['lights/l000.json', 'lights/l034.json', 'lights/index.json', 'lights/L004.json']) {
     assert.equal(matchSlot(project, invalid), null);
   }
 });
 
-test('all three packaged seeds pass against the same base and one another', () => {
-  for (let i = 1; i <= 3; i++) {
-    const item = read(file(i));
-    const result = checkWithBase(readRecordFile(new URL(`../../../${item.slot_path}`, import.meta.url)), {
-      itemId: item.item_id, skipId: item.item_id,
-    });
-    assert.equal(result.accepted, true, result.reason);
-    assert.match(result.summary, new RegExp(`^${item.item_id} \\(.* from coast, 2 sources\\)$`));
+test('every atlas brief fits the strict desk detail schema and tier schedule', () => {
+  const reserved = new Set(read('desk/kit.json').seedIds);
+  const counts = { starter: 0, standard: 0, showcase: 0 };
+  const points = { starter: 1, standard: 3, showcase: 6 };
+  const summaries = new Set();
+  for (const { item_id, detail, points: value, acceptance, brief, spec } of items) {
+    assert.deepEqual(Object.keys(detail).sort(), ['effort', 'needs', 'preview', 'summary', 'tier']);
+    assert.deepEqual(Object.keys(detail.effort).sort(), ['minutes', 'model', 'why']);
+    assert.ok(Object.hasOwn(counts, detail.tier));
+    assert.ok(detail.summary.length >= 20 && detail.summary.length <= 600);
+    assert.ok(!summaries.has(detail.summary));
+    summaries.add(detail.summary);
+    assert.ok(Number.isInteger(detail.effort.minutes) && detail.effort.minutes >= 1 && detail.effort.minutes <= 600);
+    assert.ok(['light', 'standard', 'heavy'].includes(detail.effort.model));
+    assert.ok(detail.effort.why.length > 0 && detail.effort.why.length <= 200 && !/[\r\n]/.test(detail.effort.why));
+    assert.match(detail.preview, new RegExp(`^thumbs/(?:slot-)?${item_id}\\.svg$`));
+    assert.ok(detail.needs.length >= 1 && detail.needs.length <= 8);
+    assert.ok(detail.needs.every(line => typeof line === 'string' && line.length > 0 && line.length <= 120 && !/[\r\n]/.test(line)));
+    for (const text of [brief, acceptance]) {
+      assert.ok(text.includes(detail.tier));
+      assert.ok(text.includes(`${spec.quality.min_topics} topics`));
+    }
+    if (!reserved.has(item_id)) {
+      counts[detail.tier]++;
+      assert.equal(value, points[detail.tier]);
+    }
+  }
+  assert.deepEqual(counts, { starter: 10, standard: 10, showcase: 10 });
+});
+
+test('the three teaching editions meet their full floors against each other', () => {
+  const seeds = read('desk/kit.json').seedIds.map(id => read(`test/fixtures/seeds/${id}.json`));
+  for (const record of seeds) {
+    const { spec } = items.find(item => item.item_id === record.id);
+    const result = checkLighthouse(JSON.stringify(record), { expectedId: record.id, spec, policy, coast,
+      existing: seeds.filter(other => other.id !== record.id) });
+    assert.ok(result.accepted, `${record.id}: ${result.reason}`);
   }
 });
 
-test('all 33 anchors fit the country and coast and cannot overlap another item’s copy zone', () => {
-  for (let i = 1; i <= 33; i++) {
-    const item = read(file(i));
-    const { name, country, anchor: [longitude, latitude], min_sources } = item.spec;
-    // Only the geography and shape are being proved here. Synthetic citations
-    // enable the same validator to exercise every slot, including the gold tier.
-    const sources = [item.references[0], 'https://evidence.atlas-fixture.org/document'];
-    if (min_sources === 3) sources.push('https://archive.atlas-fixture.com/document');
-    const candidate = { id: item.item_id, name, country, longitude, latitude,
-      first_lit: 1900, height_m: 20, active: true, sources };
-    const result = checkWithBase(JSON.stringify(candidate), { itemId: item.item_id, skipId: item.item_id });
-    assert.equal(result.accepted, true, `${item.item_id}: ${result.reason}`);
-    assert.ok(result.stats.coast_m + item.spec.max_anchor_m < 5000);
-    for (let j = 1; j < i; j++) {
-      const other = read(file(j));
-      assert.ok(distanceMetres(item.spec.anchor, other.spec.anchor) >
-        item.spec.max_anchor_m + other.spec.max_anchor_m + 200, `${item.item_id} vs ${other.item_id}`);
+test('the whole reference circle fits the coast limit and clears every other slot', () => {
+  for (const [i, { spec }] of items.entries()) {
+    assert.ok(insideCountry(spec.anchor, policy.countries[spec.country]));
+    assert.ok(coastlineDistanceMetres(spec.anchor, coast) + spec.max_anchor_m < 5000);
+    for (const { spec: other } of items.slice(0, i)) {
+      assert.ok(distanceMetres(spec.anchor, other.anchor) > spec.max_anchor_m + other.max_anchor_m + 200);
     }
   }
 });
