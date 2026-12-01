@@ -1,0 +1,22 @@
+{
+  "id": "l026",
+  "name": "Bodie Island Lighthouse",
+  "country": "US",
+  "latitude": 35.818566,
+  "longitude": -75.563308,
+  "first_lit": 1872,
+  "height_m": 50.1,
+  "active": true,
+  "sources": [
+    "https://navcen.uscg.gov/sites/default/files/pdf/lightLists/weeklyUpdates/v2d05WeeklyChanges.pdf#page=13",
+    "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/03000607_text#page=6",
+    "https://unwritten-record.blogs.archives.gov/2021/05/20/boom-looking-back-at-when-the-bodie-island-lighthouse-went-dark-in-may-of-1863/"
+  ],
+  "notes": [
+    "history | 2,3 | The tower completed in 1872 was the third lighthouse built to mark this part of the Outer Banks.",
+    "fabric | 1,2 | Alternating dark and light bands make the tapered brick shaft recognizable by day, above its granite footing.",
+    "position | 2 | The present tower stands north of Oregon Inlet, across the water from the site of its two predecessors.",
+    "optics | 2 | The first-order Fresnel lens sent out a steady white beam when the tower entered service, rather than a flashing signal.",
+    "service | 1 | The Coast Guard lists the working tower as aid number 590 and identifies the National Park Service as its maintainer."
+  ]
+}
