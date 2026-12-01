@@ -16,6 +16,10 @@ let selected;
 let outline = [];
 let markers = [];
 let closeUp = false;
+let indexUnavailable = false;
+const inspect = byId('inspect');
+const copy = byId('copy');
+const manualLink = byId('manual-link');
 
 function coordinate(value, positive, negative) {
   return `${metrics.format(Math.abs(value))}° ${value >= 0 ? positive : negative}`;
@@ -31,7 +35,9 @@ function renderDetails(announce = false) {
     else link.removeAttribute('aria-current');
   }
   if (!selected) {
-    title.textContent = 'No entries available';
+    title.textContent = indexUnavailable ? 'Records unavailable' : 'The first light is still to come';
+    byId('coordinates').textContent = indexUnavailable ? 'Reload the page to try again.' : 'The first contributed tower will appear here, with its measurements and sources.';
+    worldButton.disabled = true;
     return;
   }
 
@@ -41,6 +47,14 @@ function renderDetails(announce = false) {
   status.dataset.active = String(selected.active);
   status.hidden = false;
   title.textContent = selected.name;
+  document.title = `${selected.name} · Lighthouse Atlas`;
+  byId('station-id').textContent = selected.id.toUpperCase();
+  inspect.textContent = `Inspect ${selected.name}`;
+  inspect.href = `#${selected.id}`;
+  inspect.hidden = false;
+  copy.hidden = false;
+  copy.textContent = 'Copy link';
+  manualLink.hidden = true;
   byId('coordinates').textContent = [
     coordinate(selected.latitude, 'N', 'S'), coordinate(selected.longitude, 'E', 'W'),
   ].join('  ·  ');
@@ -93,7 +107,7 @@ function draw() {
     height / 2 + (latitude - lat) * scale,
   ];
 
-  context.strokeStyle = '#36525b';
+  context.strokeStyle = '#385354';
   context.lineWidth = 1;
   for (let lat = -60; lat <= 60; lat += 30) {
     const [, y] = project(0, lat);
@@ -104,7 +118,7 @@ function draw() {
     strokeLine([x, 0], [x, height]);
   }
 
-  context.strokeStyle = '#8faeaa';
+  context.strokeStyle = '#a1b9a7';
   context.lineWidth = closeUp ? 1.6 : 1;
   context.beginPath();
   for (const line of outline) {
@@ -117,6 +131,15 @@ function draw() {
     }
   }
   context.stroke();
+
+  if (!closeUp) {
+    context.fillStyle = '#a3bcb7';
+    context.textAlign = 'center';
+    context.font = `italic ${width > 480 ? 14 : 10}px Georgia`;
+    for (const [text, lon, lat] of [['Pacific', -134, -12], ['Atlantic', -32, -19], ['Indian', 75, -32]]) {
+      context.fillText(text, ...project(lon, lat));
+    }
+  }
 
   markers = entries.map((entry) => ({
     entry, point: project(entry.longitude, entry.latitude),
@@ -137,6 +160,16 @@ function draw() {
     context.arc(x, y, current ? 4.5 : 3.5, 0, 2 * Math.PI);
     if (marker.entry.active) context.fill();
     else context.stroke();
+    const label = marker.entry.id.slice(1);
+    context.font = 'bold 11px monospace';
+    const labelX = x > width - 40 ? x - 36 : x + 10;
+    const labelY = Math.max(1, Math.min(height - 17, y - 17));
+    marker.label = [labelX, labelY];
+    context.fillStyle = current ? '#f4c276' : '#243f40';
+    context.fillRect(labelX, labelY, 25, 16);
+    context.fillStyle = current ? '#233b38' : '#e6ebdf';
+    context.textAlign = 'center';
+    context.fillText(label, labelX + 12.5, labelY + 11.5);
   }
 }
 
@@ -144,8 +177,11 @@ function closestMarker(event) {
   const rect = canvas.getBoundingClientRect();
   let best = 20;
   let match = null;
-  for (const { entry, point: [x, y] } of markers) {
-    const distance = Math.hypot(event.clientX - rect.left - x, event.clientY - rect.top - y);
+  const localX = event.clientX - rect.left;
+  const localY = event.clientY - rect.top;
+  for (const { entry, point: [x, y], label: [left, top] } of markers) {
+    const distance = Math.hypot(localX - x, localY - y);
+    if (localX >= left && localX <= left + 25 && localY >= top && localY <= top + 16) return entry;
     if (distance < best) {
       best = distance;
       match = entry;
@@ -181,29 +217,35 @@ async function loadOutline() {
     const parsed = await response.json();
     if (!Array.isArray(parsed) || !parsed.length) throw new Error('invalid outline');
     outline = parsed;
+    byId('map-status').hidden = true;
   } catch {
     byId('map-status').textContent = 'Coastline unavailable. Browse lighthouse markers or the directory.';
     byId('map-status').hidden = false;
   }
+  draw();
 }
 
 async function start() {
-  const [atlas] = await Promise.all([loadAtlas(), loadOutline()]);
+  void loadOutline();
+  const atlas = await loadAtlas();
   entries = atlas.lights;
-  byId('light-count').textContent = String(entries.length);
-  byId('country-count').textContent = String(new Set(entries.map((entry) => entry.country)).size);
-  if (atlas.fallback) {
-    byId('index-status').textContent = entries.length ? 'Full index unavailable. Showing available seed entries.' : 'The atlas index could not be loaded.';
-    byId('index-status').hidden = false;
-  }
+  indexUnavailable = atlas.fallback && !entries.length;
+  byId('light-count').textContent = indexUnavailable ? '—' : String(entries.length);
+  byId('country-count').textContent = indexUnavailable ? '—' : String(new Set(entries.map((entry) => entry.country)).size);
+  byId('index-status').hidden = !atlas.fallback && entries.length > 0;
+  byId('index-status').textContent = indexUnavailable ? 'The register could not be loaded. Try again when connected.' : atlas.fallback ? 'Full index unavailable. Showing available seed entries.' : 'No stations have been added yet.';
   list.replaceChildren(...entries.map((entry) => {
     const link = document.createElement('a');
     link.href = `#${entry.id}`;
-    link.textContent = entry.name;
-    const label = document.createElement('small');
-    label.textContent = entry.country;
-    label.setAttribute('aria-label', regionName(entry.country));
-    link.append(label);
+    for (const [kind, text] of [
+      ['meta', `${entry.id} / ${regionName(entry.country)}`], ['name', entry.name],
+      ['data', `First lit ${entry.first_lit} · ${entry.height_m} m`], ['by', `By ${entry.author}`],
+    ]) {
+      const field = document.createElement('span');
+      field.className = `record-${kind}`;
+      field.textContent = text;
+      link.append(field);
+    }
     link.addEventListener('click', (event) => {
       if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
       event.preventDefault();
@@ -221,6 +263,30 @@ async function start() {
 }
 
 worldButton.addEventListener('click', () => toggleFocus(false));
+inspect.addEventListener('click', (event) => {
+  if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  event.preventDefault();
+  select(inspect.hash, true);
+  if (!window.matchMedia('(max-width: 52rem)').matches) title.closest('article').scrollIntoView({ block: 'center' });
+});
+copy.addEventListener('click', async () => {
+  if (!selected) return;
+  const station = selected;
+  const url = new URL(`#${station.id}`, location.href).href;
+  try {
+    await navigator.clipboard.writeText(url);
+    if (station !== selected) return;
+    copy.textContent = 'Link copied';
+    byId('selection-announcement').textContent = `Link copied for ${station.name}`;
+  } catch {
+    if (station !== selected) return;
+    manualLink.hidden = false;
+    manualLink.value = url;
+    manualLink.focus();
+    manualLink.select();
+    byId('selection-announcement').textContent = 'Copy the selected station link.';
+  }
+});
 focusButton.addEventListener('click', () => toggleFocus(true));
 canvas.addEventListener('pointermove', (event) => {
   canvas.style.cursor = closestMarker(event) ? 'pointer' : 'default';
