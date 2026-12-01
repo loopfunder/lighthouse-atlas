@@ -4,6 +4,8 @@ const ID = /^l0(?:0[1-9]|[12][0-9]|3[0-3])$/;
 const AUTHOR = /^~?[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/i;
 const seeds = ['l001', 'l002', 'l003'];
 
+export const isSurveySlot = id => ID.test(id) && !seeds.includes(id);
+
 function isLight(record) {
   return record && typeof record.id === 'string' && ID.test(record.id) &&
     typeof record.name === 'string' && /^[A-Z]{2}$/.test(record.country) &&
@@ -31,7 +33,7 @@ export async function loadAtlas(fetcher = fetch) {
     const atlas = { lights: index.lights, fallback: false };
     if (Array.isArray(index.slots)) {
       const filled = new Set(index.lights.map((light) => light.id));
-      atlas.slots = index.slots.filter((slot) => slot && ID.test(slot.id) && !filled.has(slot.id) &&
+      atlas.slots = index.slots.filter((slot) => slot && isSurveySlot(slot.id) && !filled.has(slot.id) &&
         /^[A-Z]{2}$/.test(slot.country) && typeof slot.name === 'string' &&
         ['starter', 'standard', 'showcase'].includes(slot.tier) &&
         [`thumbs/${slot.id}.svg`, `thumbs/slot-${slot.id}.svg`].includes(slot.preview) &&

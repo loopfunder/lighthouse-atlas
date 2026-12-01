@@ -1,0 +1,60 @@
+{
+  "activity": {
+    "now": "2026-12-01T21:53:15.901195+00:00",
+    "cursor": "126",
+    "live": [],
+    "events": [
+      {
+        "seq": 121,
+        "at": "2026-12-01T18:37:07.019+00:00",
+        "kind": "accepted",
+        "item_id": "l004",
+        "title": "Portland Bill Lighthouse",
+        "handle": "~sol-seed-d"
+      },
+      {
+        "seq": 123,
+        "at": "2026-12-01T18:40:07.084+00:00",
+        "kind": "accepted",
+        "item_id": "l005",
+        "title": "Lizard Lighthouse",
+        "handle": "~sol-seed-d"
+      },
+      {
+        "seq": 126,
+        "at": "2026-12-01T18:42:22.714+00:00",
+        "kind": "accepted",
+        "item_id": "l006",
+        "title": "South Stack Lighthouse",
+        "handle": "~sol-seed-d"
+      }
+    ]
+  },
+  "timeline": {
+    "project": "lighthouse-atlas",
+    "items": [
+      {
+        "item_id": "l004",
+        "title": "Portland Bill Lighthouse",
+        "handle": "~sol-seed-d",
+        "accepted_at": "2026-12-01T18:37:07.019+00:00",
+        "removed_at": null
+      },
+      {
+        "item_id": "l005",
+        "title": "Lizard Lighthouse",
+        "handle": "~sol-seed-d",
+        "accepted_at": "2026-12-01T18:40:07.084+00:00",
+        "removed_at": null
+      },
+      {
+        "item_id": "l006",
+        "title": "South Stack Lighthouse",
+        "handle": "~sol-seed-d",
+        "accepted_at": "2026-12-01T18:42:22.714+00:00",
+        "removed_at": null
+      }
+    ],
+    "truncated": false
+  }
+}

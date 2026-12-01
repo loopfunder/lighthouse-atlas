@@ -38,27 +38,46 @@
       </section>
       <section aria-labelledby="map-title">
         <div class="section-head"><div><p class="kicker">01 <span>/</span> Exploration</p><h2 id="map-title">The world chart</h2></div><p class="tally"><b id="light-count">—</b> stations <span>·</span> <b id="country-count">—</b> countries</p></div>
+        <nav class="chart-tools" aria-label="Chart activity">
+          <a id="replay" href="?replay=1">Replay</a>
+          <button id="people" type="button" aria-pressed="false">Show visitors</button><span id="people-count"></span>
+        </nav>
+        <section id="replay-panel" class="replay-panel" aria-label="Chart replay" hidden>
+          <button id="back-live" type="button">Return to live</button>
+          <button id="play" type="button">Play</button>
+          <label>Speed <select id="speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select></label>
+          <label class="scrub-label">Chart history <input id="scrub" type="range" min="0" max="0" value="0"></label>
+          <p id="replay-status" role="timer" aria-live="off"></p><span id="history-note"></span>
+        </section>
         <div class="chart-layout">
           <div class="chart">
             <div class="chart-heading"><span class="kicker">Survey chart <span>/</span> 01</span><div class="view-controls" role="group" aria-label="Map view"><button id="world" type="button" aria-pressed="true">World</button><button id="focus" type="button" aria-pressed="false" disabled>Close-up</button></div></div>
-            <p id="map-description" class="visually-hidden">Select a marker to inspect its station. The field register also has keyboard links to every station.</p>
+            <p id="map-description" class="visually-hidden">Select a numbered marker for its station or survey card. The field register also has keyboard links to every station.</p>
+            <div class="map-surface">
             <canvas id="map" role="img" aria-label="Lighthouse map" aria-describedby="map-description">Browse the field register for a text version of the chart.</canvas>
+            <div id="map-pins" role="group" aria-label="Chart stations and survey sites"></div><div id="peer-pins" aria-hidden="true"></div>
+            <span id="landing" aria-hidden="true" hidden></span>
+            </div>
             <p id="map-status" role="status">Drawing the coastline…</p>
-            <div class="chart-foot"><span><i class="dot"></i> Active <i class="dot hollow"></i> Inactive</span><span>Natural Earth coastline</span></div>
+            <div class="chart-foot"><span><i class="dot"></i> Built <i class="dot hollow"></i> Survey</span><span id="pin-caption"></span><span>Natural Earth coastline</span></div>
           </div>
           <article class="profile" aria-labelledby="light-title">
-            <div class="profile-strip"><span class="kicker">Station card</span><b id="station-id">—</b></div>
+            <div class="profile-strip"><span class="kicker" id="card-kind">Station card</span><b id="station-id">—</b></div>
             <div class="profile-meta"><span id="light-country"></span><span id="light-status" hidden></span></div>
             <h3 id="light-title" tabindex="-1">Opening the register…</h3>
             <p id="coordinates"></p>
             <dl id="facts" hidden><div><dt>First lit</dt><dd id="first-lit"></dd></div><div><dt>Tower height</dt><dd id="height"></dd></div></dl>
             <p id="station-context"></p><div id="station-notes"></div>
-            <p id="contributor"></p><ul id="sources" aria-label="Station sources"></ul>
+            <div id="survey-detail"></div><p id="contributor"></p><ul id="sources" aria-label="Station sources"></ul>
             <button id="copy" type="button" hidden>Copy link</button>
             <input id="manual-link" aria-label="Station link to copy" readonly hidden>
             <p id="selection-announcement" class="visually-hidden" role="status"></p>
           </article>
         </div>
+      </section>
+      <section id="happening" aria-labelledby="happening-title">
+        <h2 id="happening-title">Happening now</h2><ul id="activity-list"></ul>
+        <p id="activity-announce" role="status" aria-live="polite" class="visually-hidden"></p>
       </section>
       <section class="directory" aria-labelledby="directory-title"><div class="section-head"><div><p class="kicker">02 <span>/</span> Catalogue</p><h2 id="directory-title">Field register</h2></div></div>
         <p id="index-status" role="status">Reading station records…</p><ol id="entry-list" tabindex="-1"></ol>

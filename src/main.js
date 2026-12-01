@@ -1,6 +1,17 @@
-import { loadAtlas, selectedEntry } from './atlas.js';
+import { isSurveySlot, selectedEntry } from './atlas.js';
 import { sourceLink } from './source-link.js';
 
+import { LiveAtlas, watchAtlas, claimUrl, relativeTime } from './live.js';
+import { replayPlayer } from './replay.js';
+import { mountPresence } from './presence.js';
+import { drawPins } from './chart-pins.js';
+
+const world = new LiveAtlas();
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const sitesById = new Map();
+let frame = null, projection, peers = [], closed = false, ready = false;
+let wanted = !reduced.matches;
+let lastDetails, lastRegister, lastAssignments, previousActivity;
 const byId = (id) => document.getElementById(id);
 const canvas = byId('map');
 const context = canvas.getContext('2d');
@@ -28,18 +39,38 @@ function coordinate(value, positive, negative) {
 }
 
 function renderDetails(announce = false) {
-  selected = selectedEntry(entries, location.hash);
+  const id = location.hash.slice(1);
+  const site = (slots || []).find(s => s.id === id) || (frame?.historic.includes(id) && sitesById.get(id));
+  selected = site || selectedEntry(entries, location.hash);
+  if (!selected) closeUp = false;
   worldButton.setAttribute('aria-pressed', String(!closeUp));
   focusButton.setAttribute('aria-pressed', String(closeUp));
-  focusButton.disabled = !selected;
+  focusButton.disabled = !Number.isFinite(selected?.longitude);
   for (const link of list.querySelectorAll('a')) {
     if (link.hash === `#${selected?.id}`) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   }
-  if (!selected) {
-    title.textContent = indexUnavailable ? 'Records unavailable' : 'The first light is still to come';
-    byId('coordinates').textContent = indexUnavailable ? 'Reload the page to try again.' : 'The first contributed tower will appear here, with its measurements and sources.';
-    worldButton.disabled = true;
+  const key = JSON.stringify([selected,site ? world.status(id) : null,frame?.historic.includes(id),indexUnavailable,
+    entries.map(l => [l.id,l.first_lit,l.name])]);
+  if (key === lastDetails) return;
+  lastDetails = key;
+  byId('survey-detail').replaceChildren();
+  byId('card-kind').textContent = site ? 'Survey card' : 'Station card';
+  if (!selected || site) {
+    for (const k of ['light-country','coordinates','station-id','station-context','station-notes','contributor','sources'])
+      byId(k).replaceChildren();
+    for (const k of ['inspect','copy','manual-link','facts','light-status']) byId(k).hidden = true;
+    document.title = 'Lighthouse Atlas · A field guide to coastal lights';
+    title.textContent = site?.name || (frame ? 'Before the first station' : indexUnavailable ? 'Records unavailable' : 'The first light is still to come');
+    if (site) {
+      byId('station-id').textContent = site.id.toUpperCase();
+      byId('light-country').textContent = regionName(site.country);
+      const historic = frame?.historic.includes(id);
+      const state = historic ? 'Historical station' : world.status(id);
+      byId('survey-detail').append(chartImage(site.preview),element('p',state,'survey-state'));
+      if (!historic) appendSurvey(byId('survey-detail'),site,!player.active && state === 'Open survey');
+      if (announce) byId('selection-announcement').textContent = site.name + ' · ' + state;
+    }
     return;
   }
 
@@ -135,29 +166,43 @@ function renderStationNotes(station) {
   }
 }
 
+function appendSurvey(card,site,open) {
+  card.append(element('p',site.tier + ' · ' + (site.effort?.minutes ?? site.minutes) + ' min','slot-effort'));
+  if (open) {
+    const action = element('a','Claim this spot');
+    action.href = claimUrl(site.id);
+    card.append(element('p','How it works — reserve this survey on the board and give its instructions to your agent.'), action);
+  }
+}
+
 function renderAssignments() {
   const value = tierFilter.value;
-  const filtered = (slots ?? []).filter((slot) => value === 'all' || slot.tier === value);
-  const order = ['showcase', 'standard', 'starter'];
-  filtered.sort((a, b) => order.indexOf(a.tier) - order.indexOf(b.tier));
-  byId('slot-status').textContent = slots === undefined ? 'Assignment index unavailable.' :
-    `${filtered.length} open ${filtered.length === 1 ? 'assignment' : 'assignments'}`;
-  byId('slot-list').replaceChildren(...filtered.map((slot) => {
-    const card = element('li');
-    const details = element('details');
-    const requirements = element('ul');
-    for (const need of slot.needs) requirements.append(element('li', need));
-    details.append(element('summary', 'Survey requirements'), element('p', slot.effort.why), requirements);
-    const action = element('a', 'Add this piece with your own agent');
-    action.href = 'https://loopfunder.com/help-build/lighthouse-atlas';
-    card.append(chartImage(slot.preview),
-      element('p', slot.id + ' / ' + regionName(slot.country), 'record-meta'),
-      element('h3', slot.name), element('p', slot.summary),
-      element('p', `${slot.tier} · ${slot.effort.minutes} min · ${slot.effort.model} model`, 'slot-effort'),
-      details, action);
+  const filtered = slots?.filter(slot => world.status(slot.id) === 'Open survey' && (value === 'all' || slot.tier === value));
+  const key = JSON.stringify([value,filtered]);
+  if (key === lastAssignments) return;
+  lastAssignments = key;
+  const order = ['showcase','standard','starter'];
+  filtered?.sort((a,b) => order.indexOf(a.tier)-order.indexOf(b.tier));
+  byId('slot-status').textContent = !filtered ? 'Assignment index unavailable.' :
+    filtered.length + ' open ' + (filtered.length === 1 ? 'assignment' : 'assignments');
+  byId('slot-list').replaceChildren(...(filtered || []).map(slot => {
+    const card = element('li'), link = element('a',slot.name);
+    link.href = '#' + slot.id;
+    link.onclick = e => { if (!modified(e)) { e.preventDefault(); select(link.hash,true); } };
+    const heading = element('h3'); heading.append(link);
+    card.append(chartImage(slot.preview),element('p',slot.id + ' / ' + regionName(slot.country),'record-meta'),heading);
+    if (slot.summary) card.append(element('p',slot.summary));
+    if (slot.needs) {
+      const details = element('details'), needs = element('ul');
+      for (const line of slot.needs) needs.append(element('li',line));
+      details.append(element('summary','Survey requirements'),element('p',slot.effort.why),needs);
+      card.append(details);
+    }
+    appendSurvey(card,slot,true);
     return card;
   }));
 }
+const modified = e => e.ctrlKey || e.shiftKey || e.metaKey || e.altKey;
 
 function strokeLine(a, b) {
   context.beginPath();
@@ -223,51 +268,50 @@ function draw() {
     }
   }
 
-  markers = entries.map((entry) => ({
-    entry, point: project(entry.longitude, entry.latitude),
-  })).filter(({ point: [x, y] }) => x >= 0 && x <= width && y >= 0 && y <= height);
-  // Place the selected marker last so it stays visible in a cluster.
-  for (const marker of markers.filter(({ entry }) => entry !== selected)
-    .concat(markers.filter(({ entry }) => entry === selected))) {
-    const [x, y] = marker.point;
-    const current = marker.entry === selected;
-    context.strokeStyle = marker.entry.active ? '#f4c276' : '#d7e7e2';
-    context.fillStyle = '#f4c276';
-    if (current) {
-      context.beginPath();
-      context.arc(x, y, 11, 0, 2 * Math.PI);
-      context.stroke();
+  projection = {scale,longitude,latitude,width,height};
+  const built = new Set(entries.map(l => l.id));
+  const historical = (frame?.historic || []).map(id => sitesById.get(id)).filter(Boolean);
+  const historyIds = new Set(historical.map(site => site.id));
+  markers = [...entries, ...(slots || []), ...historical].map(entry => {
+    const id = entry.id;
+    let kind = 'open';
+    let status = world.status(id);
+    if (historyIds.has(id)) {
+      kind = 'historic';
+      status = 'Historical station';
+    } else if (built.has(id)) {
+      kind = 'built';
+      if (frame && !frame.end) status = 'Charted station';
+    } else if (world.live.has(id)) {
+      kind = world.live.get(id).state === 'claimed' ? 'claimed' : 'checking';
+    } else if (world.accepted.has(id)) {
+      kind = 'waiting';
     }
-    context.beginPath();
-    context.arc(x, y, current ? 4.5 : 3.5, 0, 2 * Math.PI);
-    if (marker.entry.active) context.fill();
-    else context.stroke();
-    const label = marker.entry.id.slice(1);
-    context.font = 'bold 11px monospace';
-    const labelX = x > width - 40 ? x - 36 : x + 10;
-    const labelY = Math.max(1, Math.min(height - 17, y - 17));
-    marker.label = [labelX, labelY];
-    context.fillStyle = current ? '#f4c276' : '#243f40';
-    context.fillRect(labelX, labelY, 25, 16);
-    context.fillStyle = current ? '#233b38' : '#e6ebdf';
-    context.textAlign = 'center';
-    context.fillText(label, labelX + 12.5, labelY + 11.5);
-  }
+    return {entry, status, kind, selected: id === selected?.id, point: project(entry.longitude, entry.latitude)};
+  }).filter(({point: [x, y]}) => x >= 0 && x <= width && y >= 0 && y <= height);
+  drawPins({layer:byId('map-pins'),context,markers,width,height,
+    onSelect:id => select('#'+id,true),onFocus:describePin});
+  const pins = byId('map-pins');
+  const highlighted = pins.querySelector(':focus') || pins.querySelector('button:hover');
+  byId('pin-caption').textContent = highlighted?.title || '';
+  drawVisitors(project);
 }
 
+function drawVisitors(project) {
+  byId('peer-pins').replaceChildren(...peers.map(peer => {
+    const [x,y] = project(peer.x,peer.y);
+    const marker = element('i',undefined,'peer');
+    marker.style.left = x + 'px'; marker.style.top = y + 'px'; marker.title = peer.label;
+    return marker;
+  }));
+}
 function closestMarker(event) {
   const rect = canvas.getBoundingClientRect();
-  let best = 20;
-  let match = null;
-  const localX = event.clientX - rect.left;
-  const localY = event.clientY - rect.top;
-  for (const { entry, point: [x, y], label: [left, top] } of markers) {
-    const distance = Math.hypot(localX - x, localY - y);
-    if (localX >= left && localX <= left + 25 && localY >= top && localY <= top + 16) return entry;
-    if (distance < best) {
-      best = distance;
-      match = entry;
-    }
+  const x = event.clientX-rect.left, y = event.clientY-rect.top;
+  let best = 12, match = null;
+  for (const m of markers) {
+    const d = Math.hypot(x-m.point[0],y-m.point[1]);
+    if (d < best) { best=d; match=m.entry; }
   }
   return match;
 }
@@ -282,6 +326,7 @@ function select(hash, focus = false) {
   if (location.hash !== hash) history.pushState(null, '', hash);
   renderDetails(!focus);
   draw();
+  if (selected) shareSite(selected.id);
   if (focus) title.focus();
   showMobileProfile();
 }
@@ -307,17 +352,32 @@ async function loadOutline() {
   draw();
 }
 
-async function start() {
-  void loadOutline();
-  const atlas = await loadAtlas();
-  entries = atlas.lights;
-  slots = atlas.slots;
+function updateChart() {
+  if (!world.index) return;
+  entries = frame?.lights || world.lights;
+  const landing = byId('landing');
+  if (!landing.hidden && !entries.some(light => light.id === landing.dataset.id)) clearLanding();
+  const open = (world.index.slots || []).map(s => ({...sitesById.get(s.id),...s}));
+  for (const id of world.removed.keys()) {
+    if (isSurveySlot(id) && !open.some(s => s.id === id) && sitesById.has(id)) open.push(sitesById.get(id));
+  }
+  slots = Array.isArray(world.index.slots) || open.length ? open : undefined;
+  if (frame && !frame.end) slots = [];
+  indexUnavailable = world.index.fallback && !world.lights.length;
+  byId('light-count').textContent = indexUnavailable ? '—' : String(entries.length + (frame?.historic.length || 0));
+  const historical = (frame?.historic || []).map(id => sitesById.get(id)).filter(Boolean);
+  const countries = new Set([...entries, ...historical].map(station => station.country));
+  byId('country-count').textContent = indexUnavailable ? '—' : String(countries.size);
+  byId('index-status').hidden = !world.index.fallback && entries.length > 0;
+  byId('index-status').textContent = indexUnavailable ? 'The register could not be loaded.' : world.index.fallback ? 'Full index unavailable. Showing available seed entries.' : frame ? 'No published stations at this step.' : 'No stations have been added yet.';
   renderAssignments();
-  indexUnavailable = atlas.fallback && !entries.length;
-  byId('light-count').textContent = indexUnavailable ? '—' : String(entries.length);
-  byId('country-count').textContent = indexUnavailable ? '—' : String(new Set(entries.map((entry) => entry.country)).size);
-  byId('index-status').hidden = !atlas.fallback && entries.length > 0;
-  byId('index-status').textContent = indexUnavailable ? 'The register could not be loaded. Try again when connected.' : atlas.fallback ? 'Full index unavailable. Showing available seed entries.' : 'No stations have been added yet.';
+  const key = JSON.stringify(entries);
+  if (key !== lastRegister) { renderRegister(); lastRegister = key; }
+  renderDetails();
+  draw();
+}
+
+function renderRegister() {
   list.replaceChildren(...entries.map((entry) => {
     const link = document.createElement('a');
     link.href = `#${entry.id}`;
@@ -340,12 +400,156 @@ async function start() {
     li.append(link);
     return li;
   }));
-  title.tabIndex = -1;
-  renderDetails();
-  draw();
-  showMobileProfile();
-  if (context) new ResizeObserver(draw).observe(canvas);
 }
+function happening() {
+  if (!world.index || player.active) return;
+  const data = [];
+  const add = (id, name, at) => data.push({ id, name, at, status: world.status(id) });
+  const built = new Set(world.lights.map((l) => l.id));
+  for (const slot of slots || []) {
+    if (world.live.has(slot.id) || world.accepted.has(slot.id)) {
+      add(slot.id, slot.name, world.live.get(slot.id)?.since || world.accepted.get(slot.id)?.at);
+    }
+  }
+  const arrivals = world.lights.map((l) => ({
+    id: l.id,
+    name: l.name,
+    at: world.accepted.get(l.id)?.at || world.observed.get(l.id),
+  }))
+    .sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0) || a.id.localeCompare(b.id));
+  for (const l of arrivals.slice(0, 5)) add(l.id, l.name, l.at);
+  const next = new Map(data.map((l) => [l.id, l.status]));
+  const changes = data.filter((l) => previousActivity?.get(l.id) !== l.status).map((l) =>
+    l.name + ' · ' + l.status
+  );
+  if (previousActivity) {
+    for (const [id] of previousActivity) {
+      if (world.online && !next.has(id) && !built.has(id) && isSurveySlot(id) && sitesById.has(id)) {
+        changes.push(sitesById.get(id).name + ' · Survey reopened');
+      }
+    }
+    if (changes.length) byId('activity-announce').textContent = changes.join('. ');
+  }
+  previousActivity = next;
+  const list = byId('activity-list');
+  const existing = new Map([...list.children].map((li) => [li.dataset.id, li]));
+  for (const [i, row] of data.entries()) {
+    let li = existing.get(row.id);
+    if (!li) {
+      li = element('li');
+      li.dataset.id = row.id;
+      const link = element('a', row.name);
+      link.href = '#' + row.id;
+      link.onclick = (e) => {
+        if (!modified(e)) {
+          e.preventDefault();
+          select(link.hash, true);
+        }
+      };
+      li.append(link, element('small'));
+    }
+    const text = row.status + ' · ' + relativeTime(row.at);
+    if (li.lastChild.textContent !== text) li.lastChild.textContent = text;
+    if (list.children[i] !== li) list.insertBefore(li, list.children[i] || null);
+    existing.delete(row.id);
+  }
+  for (const li of existing.values()) li.remove();
+}
+
+const presence = mountPresence((state) => {
+  peers = state.peers;
+  byId('people-count').textContent = state.count === null
+    ? ''
+    : state.count + (state.count === 1 ? ' person here' : ' people here');
+  draw();
+});
+function describePin(id) {
+  const marker = markers.find((m) => m.entry.id === id);
+  byId('pin-caption').textContent = marker ? marker.entry.name + ' · ' + marker.status : '';
+  if (marker) shareSite(id);
+}
+function shareSite(id) {
+  const s = entries.find((l) => l.id === id) || sitesById.get(id);
+  if (s) presence.move({ x: s.longitude, y: s.latitude, slot: id });
+}
+function syncReaders() {
+  const live = ready && !closed && !document.hidden && !player.active;
+  watch(live);
+  void presence.enable(live && wanted && !!world.index);
+  byId('people').textContent = wanted ? 'Hide visitors' : 'Show visitors';
+  byId('people').setAttribute('aria-pressed', String(wanted));
+}
+let landingTimer;
+function clearLanding() {
+  clearTimeout(landingTimer);
+  byId('landing').hidden = true;
+}
+function highlightStation(id) {
+  const station = entries.find((light) => light.id === id);
+  if (!player.active && station) {
+    clearLanding();
+    const label = byId('landing');
+    label.dataset.id = id;
+    label.textContent = station.name + ' · ' + world.status(id);
+    label.hidden = false;
+    landingTimer = setTimeout(clearLanding, 3500);
+  }
+  if (reduced.matches) return;
+  const pin = byId('map-pins').querySelector('[data-id="' + id + '"]');
+  pin?.animate([
+    { outline: '4px solid #fff5b5', transform: 'translate(-50%,-75%)' },
+    { outline: '0 solid transparent', transform: 'translate(-50%,-50%)' },
+  ], { duration: 900 });
+}
+const player = replayPlayer({
+  world,
+  reduced,
+  render: (next, arrival) => {
+    frame = next;
+    updateChart();
+    if (arrival) highlightStation(arrival);
+  },
+  mode: (active) => {
+    clearLanding();
+    for (const id of ['happening', 'people', 'people-count']) byId(id).hidden = active;
+    document.querySelector('.assignments').hidden = active;
+    syncReaders();
+  },
+});
+let initialized = false;
+const watch = watchAtlas(world, () => {
+  if (!world.index) return;
+  const previous = new Set(entries.map((l) => l.id));
+  updateChart();
+  void player.sync();
+  happening();
+  syncReaders();
+  if (!initialized) {
+    initialized = true;
+    if (selected && location.hash === '#' + selected.id) shareSite(selected.id);
+    showMobileProfile();
+  } else if (!player.active) {
+    for (const station of entries) if (!previous.has(station.id)) highlightStation(station.id);
+  }
+});
+byId('people').onclick = () => {
+  wanted = !wanted;
+  syncReaders();
+};
+reduced.addEventListener('change', () => {
+  wanted = !reduced.matches;
+  if (reduced.matches) { for (const a of byId('map-pins').getAnimations({ subtree: true })) a.cancel(); }
+  syncReaders();
+});
+document.addEventListener('visibilitychange', syncReaders);
+window.addEventListener('pagehide', () => {
+  closed = true;
+  syncReaders();
+});
+window.addEventListener('pageshow', () => {
+  closed = false;
+  syncReaders();
+});
 
 tierFilter.addEventListener('change', renderAssignments);
 worldButton.addEventListener('click', () => toggleFocus(false));
@@ -376,6 +580,11 @@ copy.addEventListener('click', async () => {
 focusButton.addEventListener('click', () => toggleFocus(true));
 canvas.addEventListener('pointermove', (event) => {
   canvas.style.cursor = closestMarker(event) ? 'pointer' : 'default';
+  if (projection && wanted && !player.active) {
+    const r=canvas.getBoundingClientRect(), p=projection;
+    presence.move({x:((p.longitude+(event.clientX-r.left-p.width/2)/p.scale+540)%360)-180,
+      y:p.latitude-(event.clientY-r.top-p.height/2)/p.scale});
+  }
 });
 canvas.addEventListener('click', (event) => {
   const entry = closestMarker(event);
@@ -390,7 +599,18 @@ window.addEventListener('hashchange', () => {
   if (location.hash === '#entry-list') return;
   renderDetails(true);
   draw();
+  if (selected) shareSite(selected.id);
   showMobileProfile();
 });
 
-start();
+async function start() {
+  void loadOutline();
+  try {
+    const response=await fetch('./src/survey-sites.json',{signal:AbortSignal.timeout(6000)});
+    if (response.ok) for (const site of await response.json()) sitesById.set(site.id,site);
+  } catch { /* The field register still works without the survey layer. */ }
+  ready = true;
+  if (context) new ResizeObserver(draw).observe(canvas);
+  syncReaders();
+}
+void start();

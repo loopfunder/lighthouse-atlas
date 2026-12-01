@@ -64,6 +64,51 @@ through the repository history, including the desk's builder attribution. The wo
 `lights/index.json` and the plates in `thumbs/` at publish time. The site can display the available seed files if the
 index is missing, and identifies this state in the directory.
 
+## Watch the chart
+
+Choose a numbered marker with a pointer or keyboard. A built station opens its field record.
+An open survey shows the chart plate, research tier, estimated minutes and a link to reserve that exact
+assignment on the board. Shared links such as `#l007` open the same card.
+
+Visible live views read the public activity feed and the published station index every 15 seconds.
+A flag marks a claimed survey. An outlined marker pulses while its submission is being checked.
+“Happening now” lists the builder, state and relative time. An accepted survey waits for its
+published station record. If the desk is unreachable, the chart keeps checking the local index.
+A temporary index failure preserves the last complete register. On a first visit without an index,
+the viewer can still display the three published teaching files that load successfully.
+
+Open **Replay** or add `?replay=1`. Pause, scrub or choose a speed to inspect arrivals and withdrawals.
+Undated teaching stations appear first. Historical stations with no surviving record appear as
+outlines. **Return to live** restores the current register and resumes polling.
+Reduced motion starts replay paused, disables highlights and starts with visitor sharing off.
+**Show visitors** and **Hide visitors** control anonymous presence on the chart.
+
+The Pages artifact already includes `src/`, `lights/`, `thumbs/` and `shots/`. The viewer uses
+`src/survey-sites.json` for the location of each assignment and the small card needed if a
+withdrawal precedes an index update. Its consistency test compares all 33 sites against the
+assignment briefs. The published viewer reads only public site assets and the optional desk services.
+
+### Capture a replay
+
+With a generated `lights/index.json`, an existing Playwright installation, headless Chromium
+and `ffmpeg` with VP9 support, run this command.
+
+```sh
+node tools/make-replay.mjs
+```
+
+The tool captures the chart under its Pages path. It writes [the atlas history](shots/atlas-history.webm) and [its final frame](shots/atlas-history.jpg).
+The [project recap](shots/replay.webm) and [recap poster](shots/replay.jpg) show the original atlas. Use `--out DIR` for a fresh output directory when captures already exist.
+For a reproducible capture of the recorded arrivals, add `--timeline test/fixtures/live/desk.json`.
+By default the tool requests the public timeline once. It blocks other external requests.
+Use `--playwright PATH` for an existing module outside local resolution, `--browser PATH` for
+an existing headless executable and `--single-process` where the host requires it.
+
+Run `node --test test/live-world.test.mjs` for the state and contract tests. With the existing
+Python Playwright package, `python test/live_viewer.py` exercises 375 px and 1440 px layouts
+using an isolated copy of the Pages assets. The browser test accepts `--browser PATH` and
+`--single-process` too. It uses local activity, timeline and presence responses.
+
 ## Verify and launch
 
 ```sh
