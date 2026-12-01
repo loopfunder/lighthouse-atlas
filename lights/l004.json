@@ -1,0 +1,15 @@
+{
+  "id": "l004",
+  "name": "Portland Bill Lighthouse",
+  "country": "GB",
+  "latitude": 50.514133,
+  "longitude": -2.4564,
+  "first_lit": 1906,
+  "height_m": 41,
+  "active": true,
+  "sources": [
+    "https://www.trinityhouse.co.uk/lighthouses-and-lightvessels/portland-bill-lighthouse",
+    "https://historicengland.org.uk/listing/the-list/list-entry/1280498",
+    "https://www.nlb.org.uk/wp-content/uploads/Aids-to-Navigation-Review-2025-30-for-web.pdf#page=73"
+  ]
+}
