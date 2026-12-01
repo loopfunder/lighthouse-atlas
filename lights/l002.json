@@ -1,0 +1,14 @@
+{
+  "id": "l002",
+  "name": "Cape Leeuwin Lighthouse",
+  "country": "AU",
+  "latitude": -34.374833,
+  "longitude": 115.136333,
+  "first_lit": 1896,
+  "height_m": 39,
+  "active": true,
+  "sources": [
+    "https://www.amsa.gov.au/safety-navigation/navigation-systems/cape-leeuwin-lighthouse-heritage-management-plan",
+    "https://inherit.dplh.wa.gov.au/public/inventory/details/7f85a6ae-2b40-4efd-8189-22f40df1a0c7"
+  ]
+}

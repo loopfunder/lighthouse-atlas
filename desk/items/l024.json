@@ -1,0 +1,23 @@
+{
+  "item_id": "l024",
+  "title": "South Foreland Lighthouse",
+  "brief": "Research three sources. Document South Foreland Lighthouse (GB) in lights/l024.json. Use the upper lighthouse now cared for by the National Trust. Reconcile dates for the rebuilt tower with the heritage register and historical authority.\n\nStart with https://www.nationaltrust.org.uk/visit/kent/south-foreland-lighthouse. Use at least 3 sources from distinct publishers, including one trusted host. Follow docs/FORMAT.md. Save only lights/l024.json, run node tools/desk-check/local.mjs lights/l024.json, and title the pull request l024.",
+  "acceptance": "One new JSON file at lights/l024.json (at most 4,096 bytes), with 3 or more citations from distinct publishers and coordinates within 750 m of the item reference point, 5 km of the charted coast and outside the merged records' 200 m exclusion zones. The local check must print ACCEPTED. Creator checks that the sources are independent and support the tower identity, country, position, first lighting, tower height and service status.",
+  "slot_path": "lights/l024.json",
+  "check_kind": "creator",
+  "points": 30,
+  "depends_on": [],
+  "references": [
+    "https://www.nationaltrust.org.uk/visit/kent/south-foreland-lighthouse"
+  ],
+  "spec": {
+    "name": "South Foreland Lighthouse",
+    "country": "GB",
+    "anchor": [
+      1.371163,
+      51.140385
+    ],
+    "max_anchor_m": 750,
+    "min_sources": 3
+  }
+}

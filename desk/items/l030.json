@@ -1,0 +1,23 @@
+{
+  "item_id": "l030",
+  "title": "Macquarie Lighthouse",
+  "brief": "Research three sources. Document Macquarie Lighthouse (AU) in lights/l030.json. Use the 1880s replacement tower at Vaucluse. The first station opened decades earlier.\n\nStart with https://www.amsa.gov.au/amsa-heritage-strategy-2022-2025/tables-information. Use at least 3 sources from distinct publishers, including one trusted host. Follow docs/FORMAT.md. Save only lights/l030.json, run node tools/desk-check/local.mjs lights/l030.json, and title the pull request l030.",
+  "acceptance": "One new JSON file at lights/l030.json (at most 4,096 bytes), with 3 or more citations from distinct publishers and coordinates within 750 m of the item reference point, 5 km of the charted coast and outside the merged records' 200 m exclusion zones. The local check must print ACCEPTED. Creator checks that the sources are independent and support the tower identity, country, position, first lighting, tower height and service status.",
+  "slot_path": "lights/l030.json",
+  "check_kind": "creator",
+  "points": 30,
+  "depends_on": [],
+  "references": [
+    "https://www.amsa.gov.au/amsa-heritage-strategy-2022-2025/tables-information"
+  ],
+  "spec": {
+    "name": "Macquarie Lighthouse",
+    "country": "AU",
+    "anchor": [
+      151.2853,
+      -33.8547
+    ],
+    "max_anchor_m": 750,
+    "min_sources": 3
+  }
+}

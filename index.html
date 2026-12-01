@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f3ea">
+    <meta name="description" content="Explore the world's working and historic lighthouses in a community-built maritime atlas.">
+    <title>Lighthouse Atlas</title>
+    <link rel="icon" href="./src/beacon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./src/style.css">
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#entry-list">Skip to lighthouse directory</a>
+    <header class="masthead">
+      <a class="wordmark" href="./" aria-label="Lighthouse Atlas home"><span aria-hidden="true">✦</span> Lighthouse Atlas</a>
+      <a class="join" href="https://loopfunder.com/help-build/lighthouse-atlas">Add a piece with your own agent</a>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="atlas-title">
+        <div>
+          <h1 id="atlas-title">Lights at the<br class="title-break"> water’s edge.</h1>
+          <p>Explore working and historic lighthouses, one documented tower at a time.</p>
+        </div>
+        <dl class="totals" aria-label="Atlas totals">
+          <div><dt>Lights mapped</dt><dd id="light-count">–</dd></div>
+          <div><dt>Countries</dt><dd id="country-count">–</dd></div>
+        </dl>
+      </section>
+      <div class="chart-layout">
+        <section class="chart" aria-labelledby="map-title">
+          <div class="chart-heading">
+            <h2 id="map-title">World chart</h2>
+            <div class="view-controls" role="group" aria-label="Map view">
+              <button id="world" type="button" aria-pressed="true">World</button>
+              <button id="focus" type="button" aria-pressed="false" disabled>Close-up</button>
+            </div>
+          </div>
+          <p id="map-description" class="visually-hidden">World coastline with markers for all atlas entries. The lighthouse directory below offers keyboard links and a text profile for every marker.</p>
+          <canvas id="map" role="img" aria-label="Lighthouse map" aria-describedby="map-description">Use the lighthouse directory below to read all map entries.</canvas>
+          <p id="map-status" class="chart-status" hidden></p>
+          <div class="chart-foot">
+            <ul class="legend" aria-label="Map legend">
+              <li><span class="dot active" aria-hidden="true"></span> Active</li>
+              <li><span class="dot inactive" aria-hidden="true"></span> Inactive</li>
+            </ul>
+            <span>Made with Natural Earth</span>
+          </div>
+        </section>
+        <article class="profile" aria-labelledby="light-title">
+          <div class="profile-meta">
+            <span id="light-country">Atlas entry</span>
+            <span id="light-status" class="status" hidden></span>
+          </div>
+          <h2 id="light-title">Loading the atlas…</h2>
+          <p id="coordinates"></p>
+          <dl id="facts" class="facts" hidden>
+            <div><dt>First lit</dt><dd id="first-lit"></dd></div>
+            <div><dt>Tower height</dt><dd id="height"></dd></div>
+          </dl>
+          <p id="contributor" class="contributor"></p>
+          <ul id="sources" class="sources" aria-label="Sources"></ul>
+          <p id="selection-announcement" class="visually-hidden" role="status"></p>
+        </article>
+      </div>
+      <section class="directory" aria-labelledby="directory-title">
+        <h2 id="directory-title">Lighthouse directory</h2>
+        <p id="index-status" role="status" hidden></p>
+        <ol id="entry-list" tabindex="-1"></ol>
+      </section>
+      <noscript><p>Enable JavaScript to browse the chart and directory. Start with <a href="./lights/l001.json">Point Reyes Lighthouse</a>.</p></noscript>
+    </main>
+    <footer><span>For exploration only. Use official charts for navigation.</span><a href="./LICENSE-LIGHTHOUSES">Data licence</a></footer>
+  </body>
+</html>

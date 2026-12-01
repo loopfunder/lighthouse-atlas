@@ -1,0 +1,11 @@
+{
+  "slug": "lighthouse-atlas",
+  "title": "Lighthouse Atlas",
+  "summary": "Explore working and historic lighthouses on a world map. Each entry is researched from sources and sent to the creator for review.",
+  "item_one": "entry slot",
+  "item_many": "entry slots",
+  "built_one": "lighthouse",
+  "built_many": "lighthouses",
+  "whole_name": "atlas",
+  "site_label": "See the atlas"
+}

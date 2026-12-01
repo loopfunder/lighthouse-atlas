@@ -1,0 +1,23 @@
+{
+  "item_id": "l022",
+  "title": "Pendeen Lighthouse",
+  "brief": "Corroborate the record. Document Pendeen Lighthouse (GB) in lights/l022.json. Use the active tower at Pendeen Watch. Document the first exhibition.\n\nStart with https://www.trinityhouse.co.uk/lighthouses-and-lightvessels/pendeen-lighthouse. Use at least 2 sources from distinct publishers, including one trusted host. Follow docs/FORMAT.md. Save only lights/l022.json, run node tools/desk-check/local.mjs lights/l022.json, and title the pull request l022.",
+  "acceptance": "One new JSON file at lights/l022.json (at most 4,096 bytes), with 2 or more citations from distinct publishers and coordinates within 750 m of the item reference point, 5 km of the charted coast and outside the merged records' 200 m exclusion zones. The local check must print ACCEPTED. Creator checks that the sources are independent and support the tower identity, country, position, first lighting, tower height and service status.",
+  "slot_path": "lights/l022.json",
+  "check_kind": "creator",
+  "points": 20,
+  "depends_on": [],
+  "references": [
+    "https://www.trinityhouse.co.uk/lighthouses-and-lightvessels/pendeen-lighthouse"
+  ],
+  "spec": {
+    "name": "Pendeen Lighthouse",
+    "country": "GB",
+    "anchor": [
+      -5.671583,
+      50.164983
+    ],
+    "max_anchor_m": 750,
+    "min_sources": 2
+  }
+}

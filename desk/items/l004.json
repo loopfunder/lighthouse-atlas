@@ -1,0 +1,23 @@
+{
+  "item_id": "l004",
+  "title": "Portland Bill Lighthouse",
+  "brief": "A warm-up. Document Portland Bill Lighthouse (GB) in lights/l004.json. Use the red and white 1906 tower at the tip of Portland Bill.\n\nStart with https://www.trinityhouse.co.uk/lighthouses-and-lightvessels/portland-bill-lighthouse. Use at least 2 sources from distinct publishers, including one trusted host. Follow docs/FORMAT.md. Save only lights/l004.json, run node tools/desk-check/local.mjs lights/l004.json, and title the pull request l004.",
+  "acceptance": "One new JSON file at lights/l004.json (at most 4,096 bytes), with 2 or more citations from distinct publishers and coordinates within 1200 m of the item reference point, 5 km of the charted coast and outside the merged records' 200 m exclusion zones. The local check must print ACCEPTED. Creator checks that the sources are independent and support the tower identity, country, position, first lighting, tower height and service status.",
+  "slot_path": "lights/l004.json",
+  "check_kind": "creator",
+  "points": 10,
+  "depends_on": [],
+  "references": [
+    "https://www.trinityhouse.co.uk/lighthouses-and-lightvessels/portland-bill-lighthouse"
+  ],
+  "spec": {
+    "name": "Portland Bill Lighthouse",
+    "country": "GB",
+    "anchor": [
+      -2.4564,
+      50.514133
+    ],
+    "max_anchor_m": 1200,
+    "min_sources": 2
+  }
+}

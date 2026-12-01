@@ -1,0 +1,37 @@
+{
+  "slug": "lighthouse-atlas",
+  "check_name": "desk-check",
+  "desk_bot_id": 363262555,
+  "licence": "Apache-2.0 (code), CC-BY-4.0 (lighthouse records)",
+  "slots": [
+    {
+      "pattern": "^lights/(?<item>l0(?:0[1-9]|[12][0-9]|3[0-3]))\\.json$",
+      "item_id": "{item}",
+      "max_bytes": 4096,
+      "description": "One lighthouse record, lights/l001.json through lights/l033.json. See docs/FORMAT.md."
+    }
+  ],
+  "protected": [
+    "tools/**",
+    ".github/**",
+    "desk/**",
+    "tests/**",
+    "test/**",
+    "docs/**",
+    "src/**",
+    "index.html",
+    "lights/index.json",
+    "package.json",
+    "README.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "LICENSE",
+    "LICENSE-LIGHTHOUSES",
+    "NOTICE",
+    ".gitignore",
+    "LAUNCH.md",
+    "SPEC.md",
+    "IDEA.json",
+    "witnesses/**"
+  ]
+}

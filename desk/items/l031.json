@@ -1,0 +1,23 @@
+{
+  "item_id": "l031",
+  "title": "Smoky Cape Lighthouse",
+  "brief": "Research three sources. Document Smoky Cape Lighthouse (AU) in lights/l031.json. Use the octagonal tower at South West Rocks. Check the parks service and heritage records for tower details.\n\nStart with https://www.amsa.gov.au/safety-navigation/navigation-systems/smoky-cape-lighthouse-heritage-management-plan. Use at least 3 sources from distinct publishers, including one trusted host. Follow docs/FORMAT.md. Save only lights/l031.json, run node tools/desk-check/local.mjs lights/l031.json, and title the pull request l031.",
+  "acceptance": "One new JSON file at lights/l031.json (at most 4,096 bytes), with 3 or more citations from distinct publishers and coordinates within 750 m of the item reference point, 5 km of the charted coast and outside the merged records' 200 m exclusion zones. The local check must print ACCEPTED. Creator checks that the sources are independent and support the tower identity, country, position, first lighting, tower height and service status.",
+  "slot_path": "lights/l031.json",
+  "check_kind": "creator",
+  "points": 30,
+  "depends_on": [],
+  "references": [
+    "https://www.amsa.gov.au/safety-navigation/navigation-systems/smoky-cape-lighthouse-heritage-management-plan"
+  ],
+  "spec": {
+    "name": "Smoky Cape Lighthouse",
+    "country": "AU",
+    "anchor": [
+      153.0872,
+      -30.9223
+    ],
+    "max_anchor_m": 750,
+    "min_sources": 3
+  }
+}

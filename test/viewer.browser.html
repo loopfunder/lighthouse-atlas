@@ -1,0 +1,63 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Lighthouse viewer regression</title>
+<link rel="icon" href="../src/beacon.svg" type="image/svg+xml">
+<p id="result" role="status">Checking the atlas…</p>
+<iframe title="Atlas under test" style="width:375px;height:667px;border:0"></iframe>
+<script type="module">
+  // Serve the checkout, then open test/viewer.browser.html at any mount path.
+  const frame = document.querySelector('iframe');
+  const result = document.querySelector('#result');
+  function assert(value, reason) { if (!value) throw Error(reason); }
+  async function waitFor(predicate, reason) {
+    for (let i = 0; i < 200; i++) {
+      if (predicate()) return;
+      await new Promise(resolve => setTimeout(resolve, 25));
+    }
+    throw Error(reason);
+  }
+  try {
+    const loaded = new Promise(resolve => frame.addEventListener('load', resolve, { once: true }));
+    frame.src = '../#l002';
+    await loaded;
+    const doc = frame.contentDocument;
+    const win = frame.contentWindow;
+    const current = () => doc.querySelector('#entry-list [aria-current]')?.hash;
+    const article = doc.querySelector('article');
+    await waitFor(() => current() === '#l002', 'deep link selected the wrong tower');
+    assert(Math.abs(article.getBoundingClientRect().top) < 2, 'deep link did not reveal the mobile profile');
+    doc.querySelector('.skip').click();
+    assert(doc.activeElement.id === 'entry-list' && win.location.hash === '#l002', 'skip link lost focus or selection');
+    doc.querySelector('#entry-list [href="#l003"]').click();
+    assert(current() === '#l003' && doc.activeElement.id === 'light-title', 'directory focus or selection failed');
+    win.history.back();
+    await waitFor(() => current() === '#l002', 'Back lost selection');
+
+    const map = doc.querySelector('canvas');
+    map.scrollIntoView();
+    const rect = map.getBoundingClientRect();
+    const scale = Math.min(rect.width/360, rect.height/180);
+    const point = await (await fetch('../lights/l001.json')).json();
+    map.dispatchEvent(new MouseEvent('click', {
+      clientX: rect.left + rect.width/2 + point.longitude*scale,
+      clientY: rect.top + rect.height/2 - point.latitude*scale,
+    }));
+    assert(current() === '#l001' && Math.abs(article.getBoundingClientRect().top) < 2, 'marker did not reveal profile');
+    doc.querySelector('#contributor').textContent = 'Contributed by ~' + 'w'.repeat(39);
+    doc.querySelector('#entry-list a').firstChild.textContent = 'Q'.repeat(90);
+    for (const width of [320, 375]) {
+      frame.style.width = width + 'px';
+      assert(doc.documentElement.scrollWidth <= width, 'horizontal overflow at ' + width);
+    }
+    const root = new URL('../', location.href).pathname;
+    for (const node of doc.querySelectorAll('link[href],script[src]')) {
+      const url = new URL(node.href || node.src);
+      assert(url.pathname.startsWith(root), 'asset resolved outside the atlas');
+      assert((await fetch(url)).ok, 'missing ' + url.pathname);
+    }
+    assert(doc.querySelector('#map-status').hidden, 'map outline unavailable');
+    result.textContent = 'PASS';
+  } catch (error) {
+    result.textContent = 'FAIL — ' + error.message;
+  }
+</script>

@@ -1,0 +1,14 @@
+{
+  "id": "l003",
+  "name": "Ardnamurchan Lighthouse",
+  "country": "GB",
+  "latitude": 56.726983,
+  "longitude": -6.226117,
+  "first_lit": 1849,
+  "height_m": 35,
+  "active": true,
+  "sources": [
+    "https://www.nlb.org.uk/lighthouses/ardnamurchan/",
+    "https://portal.historicenvironment.scot/designation/LB521"
+  ]
+}
