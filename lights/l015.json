@@ -1,0 +1,22 @@
+{
+  "id": "l015",
+  "name": "Loop Head Lighthouse",
+  "country": "IE",
+  "latitude": 52.5612,
+  "longitude": -9.9323,
+  "first_lit": 1854,
+  "height_m": 23,
+  "active": true,
+  "sources": [
+    "https://www.irishlights.ie/safety-navigation/our-lighthouses/loop-head.aspx",
+    "https://www.buildingsofireland.ie/buildings-search/building/20407101/loop-head-lighthouse-kilbaha-south-clare",
+    "https://loopheadlighthouse.ie/the-lighthouse/"
+  ],
+  "notes": [
+    "history | 1 | The old lantern came down in daylight on May 1, 1854, so it would not block the replacement tower's first light that night.",
+    "fabric | 2,3 | The circular limestone shaft rises in four stages to a glazed lantern edged by a metal walkway.",
+    "optics | 1 | The four-flash pattern dates to the revolving lens installed in 1912, rather than to the first lighting of the present tower.",
+    "service | 1,3 | Automation in 1991 ended resident lightkeeping, but the station stayed in service at the entrance to the Shannon.",
+    "position | 3 | From the north side of the estuary mouth, the tower looks across the Shannon toward Kerry Head."
+  ]
+}
