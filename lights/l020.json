@@ -1,0 +1,21 @@
+{
+  "id": "l020",
+  "name": "Chanonry Lighthouse",
+  "country": "GB",
+  "latitude": 57.574017,
+  "longitude": -4.092783,
+  "first_lit": 1846,
+  "height_m": 13,
+  "active": true,
+  "sources": [
+    "https://www.nlb.org.uk/lighthouses/chanonry/",
+    "https://portal.historicenvironment.scot/designation/LB31799"
+  ],
+  "notes": [
+    "history | 1,2 | Alan Stevenson designed the lighthouse that has stood at Chanonry Point since 1846.",
+    "position | 1 | The Black Isle tower faces Fort George across a pinch point in the Moray Firth.",
+    "fabric | 2 | A low semicircular block wraps the tower foot, while a cast iron railing rings the upper gallery.",
+    "service | 1 | One keeper formerly tended the station and watched five lighted buoys, a duty that reached well beyond the tower itself.",
+    "optics | 1 | Chanonry has an occulting white light with a six second cycle, so the brief interruption is the signal to look for."
+  ]
+}
