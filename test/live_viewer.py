@@ -172,19 +172,12 @@ def check(browser, width, published):
             scrub.fill(str(n))
             scrub.dispatch_event('input')
         expect(scrub).to_be_enabled()
-        # Undated published stations may precede these two dated fixture events.
-        historical_steps = []
+        # A removed occupant never appears in the replay: no placement, no removal.
         for step in range(1, int(scrub.get_attribute('max')) + 1):
             seek(step)
             status = scrub.get_attribute('aria-valuetext')
-            if status.endswith('L007 placed'):
-                expect(pin).to_have_attribute('data-kind', 'historic')
-                assert '2026-12-01 UTC' in status
-                historical_steps.append('placed')
-            elif status.endswith('L007 removed'):
-                expect(pin).to_have_count(0)
-                historical_steps.append('removed')
-        assert historical_steps == ['placed', 'removed']
+            assert 'L007' not in status and 'removed' not in status
+            expect(pin).to_have_count(0)
         seek(0)
         page.locator('#speed').select_option('4')
         page.locator('#play').click()

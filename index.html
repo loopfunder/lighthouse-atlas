@@ -10,10 +10,10 @@
     <meta property="og:title" content="Lighthouse Atlas · A field guide to coastal lights">
     <meta property="og:description" content="Each pin is one contributed lighthouse. Open its station card to see who mapped it and what the sources say.">
     <meta property="og:url" content="https://loopfunder.github.io/lighthouse-atlas/">
-    <meta property="og:image" content="https://loopfunder.github.io/lighthouse-atlas/src/atlas-plate.jpg">
-    <meta property="og:image:width" content="960">
-    <meta property="og:image:height" content="640">
-    <meta property="og:image:alt" content="An illustrated chart book of lighthouses beside a globe and binoculars.">
+    <meta property="og:image" content="https://loopfunder.github.io/lighthouse-atlas/shots/world.jpg">
+    <meta property="og:image:width" content="1600">
+    <meta property="og:image:height" content="1000">
+    <meta property="og:image:alt" content="The Lighthouse Atlas site with station charts of its built entries.">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="./src/beacon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="./src/desk-kit.css">
@@ -34,10 +34,10 @@
           <p class="lede">One lighthouse, one contributor. People and their agents document towers around the world, building this chart one station at a time.</p>
           <a class="inspect" id="inspect" hidden></a>
         </div>
-        <figure class="plate"><img fetchpriority="high" src="./src/atlas-plate.jpg" width="960" height="640" alt="An open atlas of coastal lights, with a globe, brass compass and binoculars."><figcaption><span>Plate I</span> The chart room</figcaption></figure>
+        <figure class="plate lead-plate"><ul id="lead-stations" class="lead-stations" aria-label="Built stations"></ul><figcaption><span>From the register</span> Station charts of built entries</figcaption></figure>
       </section>
       <section aria-labelledby="map-title">
-        <div class="section-head"><div><p class="kicker">01 <span>/</span> Exploration</p><h2 id="map-title">The world chart</h2></div><p class="tally"><b id="light-count">—</b> stations <span>·</span> <b id="country-count">—</b> countries</p></div>
+        <div class="section-head"><div><p class="kicker">01 <span>/</span> Exploration</p><h2 id="map-title">The world chart</h2></div><p class="tally"><b id="count-line">—</b><span id="replay-tally" hidden><b id="light-count">—</b> stations</span> <span>·</span> <b id="country-count">—</b> countries</p></div>
         <nav class="chart-tools" aria-label="Chart activity">
           <a id="replay" href="?replay=1">Replay</a>
           <button id="people" type="button" aria-pressed="false">Show visitors</button><span id="people-count"></span>
@@ -46,7 +46,7 @@
           <button id="back-live" type="button">Return to live</button>
           <button id="play" type="button">Play</button>
           <label>Speed <select id="speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select></label>
-          <label class="scrub-label">Chart history <input id="scrub" type="range" min="0" max="0" value="0"></label>
+          <label class="scrub-label">Chart history <input id="scrub" type="range" min="0" max="0" value="0" disabled></label>
           <p id="replay-status" role="timer" aria-live="off"></p><span id="history-note"></span>
         </section>
         <div class="chart-layout">

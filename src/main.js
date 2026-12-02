@@ -1,10 +1,11 @@
-import { isSurveySlot, selectedEntry } from './atlas.js';
+import { featuredEntry, isSurveySlot, selectedEntry } from './atlas.js';
 import { sourceLink } from './source-link.js';
 
 import { LiveAtlas, watchAtlas, claimUrl, relativeTime } from './live.js';
 import { replayPlayer } from './replay.js';
 import { mountPresence } from './presence.js';
 import { drawPins } from './chart-pins.js';
+import { countLine, countParts, readBoard } from './count-line.js';
 
 const world = new LiveAtlas();
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -30,6 +31,23 @@ let outline = [];
 let markers = [];
 let closeUp = false;
 let indexUnavailable = false;
+// One count line from the desk board read at page load (and again when a new
+// contributor's piece is published); without it, only the built part shows.
+const words = { built_one: 'lighthouse', built_many: 'lighthouses', item_one: 'entry slot', item_many: 'entry slots' };
+const founders = new Set(['l001', 'l002', 'l003']);
+let board = null, boardAsked = 0;
+function askBoard() {
+  boardAsked = Date.now();
+  readBoard('lighthouse-atlas').then((next) => { board = next; updateChart(); }).catch(() => {});
+}
+function showCount(live) {
+  byId('count-line').hidden = !live;
+  byId('replay-tally').hidden = live;
+  if (!live) return;
+  const ids = world.lights.map((l) => l.id);
+  byId('count-line').textContent = indexUnavailable ? '—' : countLine(countParts(ids, board, founders), words);
+  if (board && Date.now() - boardAsked > 60000 && ids.some((id) => board.tickets.has(id) && !board.merged.has(id))) askBoard();
+}
 const inspect = byId('inspect');
 const copy = byId('copy');
 const manualLink = byId('manual-link');
@@ -368,13 +386,44 @@ function updateChart() {
   const historical = (frame?.historic || []).map(id => sitesById.get(id)).filter(Boolean);
   const countries = new Set([...entries, ...historical].map(station => station.country));
   byId('country-count').textContent = indexUnavailable ? '—' : String(countries.size);
+  showCount(!frame || frame.end);
   byId('index-status').hidden = !world.index.fallback && entries.length > 0;
   byId('index-status').textContent = indexUnavailable ? 'The register could not be loaded.' : world.index.fallback ? 'Full index unavailable. Showing available seed entries.' : frame ? 'No published stations at this step.' : 'No stations have been added yet.';
   renderAssignments();
   const key = JSON.stringify(entries);
   if (key !== lastRegister) { renderRegister(); lastRegister = key; }
+  renderLead();
   renderDetails();
   draw();
+}
+
+// The hero leads with real station charts of built entries: the featured entry
+// first, then contributors' newest stations, then the founding ones.
+let lastLead;
+function renderLead() {
+  const lights = world.lights;
+  const lead = featuredEntry(lights);
+  const rest = lights.filter((l) => l !== lead)
+    .sort((a, b) => Number(Boolean(a.curated)) - Number(Boolean(b.curated)) || b.id.localeCompare(a.id));
+  const shown = (lead ? [lead, ...rest] : rest).slice(0, 6);
+  const key = JSON.stringify(shown.map((l) => [l.id, l.name]));
+  if (key === lastLead) return;
+  lastLead = key;
+  byId('lead-stations').replaceChildren(...shown.map((entry) => {
+    const link = element('a');
+    link.href = `#${entry.id}`;
+    const img = chartImage(`thumbs/${entry.id}.svg`);
+    img.loading = 'eager';
+    link.append(img, element('span', `${entry.id.toUpperCase()} · ${entry.name}`, 'lead-name'));
+    link.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      select(link.hash, true);
+    });
+    const li = element('li');
+    li.append(link);
+    return li;
+  }));
 }
 
 function renderRegister() {
@@ -405,7 +454,6 @@ function happening() {
   if (!world.index || player.active) return;
   const data = [];
   const add = (id, name, at) => data.push({ id, name, at, status: world.status(id) });
-  const built = new Set(world.lights.map((l) => l.id));
   for (const slot of slots || []) {
     if (world.live.has(slot.id) || world.accepted.has(slot.id)) {
       add(slot.id, slot.name, world.live.get(slot.id)?.since || world.accepted.get(slot.id)?.at);
@@ -423,11 +471,7 @@ function happening() {
     l.name + ' · ' + l.status
   );
   if (previousActivity) {
-    for (const [id] of previousActivity) {
-      if (world.online && !next.has(id) && !built.has(id) && isSurveySlot(id) && sitesById.has(id)) {
-        changes.push(sitesById.get(id).name + ' · Survey reopened');
-      }
-    }
+    // Removals and reopened surveys are not announced: a removed station simply leaves the chart.
     if (changes.length) byId('activity-announce').textContent = changes.join('. ');
   }
   previousActivity = next;
@@ -610,6 +654,7 @@ async function start() {
     if (response.ok) for (const site of await response.json()) sitesById.set(site.id,site);
   } catch { /* The field register still works without the survey layer. */ }
   ready = true;
+  askBoard();
   if (context) new ResizeObserver(draw).observe(canvas);
   syncReaders();
 }

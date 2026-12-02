@@ -70,7 +70,7 @@ test('a slot accepted again after a removal shows its new station on a fresh pag
   assert.equal(world.lights.length, 1, 'a later removal still hides the station at once');
 });
 
-test('replay orders placements and withdrawals, protects a replacement and restores the published chart', async () => {
+test('replay orders placements, leaves removed occupants out and restores the published chart', async () => {
   const makeReplay = (await import('../src/replay.js')).makeReplay;
   const row = (item_id, day, gone) => ({
     item_id,
@@ -87,17 +87,13 @@ test('replay orders placements and withdrawals, protects a replacement and resto
   assert.deepEqual(plan.steps.map((s) => [s.id, s.remove]), [
     ['l001', false],
     ['l007', false],
-    ['l008', false],
-    ['l008', true],
-    ['l007', false],
-    ['l007', true],
     ['l009', false],
   ]);
-  assert.deepEqual(plan.frame(3).historic, ['l007', 'l008']);
-  assert.deepEqual(plan.frame(6).lights.map((l) => l.id), ['l001', 'l007']);
-  assert.deepEqual(plan.frame(7).historic, []);
-  assert.deepEqual(plan.frame(7).lights.map((l) => l.id), ['l001', 'l007']);
-  assert.equal(plan.duration, 1750);
+  for (let i = 0; i <= plan.steps.length; i++) assert.ok(!plan.frame(i).historic.includes('l008'));
+  assert.deepEqual(plan.frame(2).lights.map((l) => l.id), ['l001', 'l007']);
+  assert.deepEqual(plan.frame(3).historic, []);
+  assert.deepEqual(plan.frame(3).lights.map((l) => l.id), ['l001', 'l007']);
+  assert.equal(plan.duration, 750);
 });
 
 test('all packaged survey anchors and reopening cards agree with the assignment briefs', () => {

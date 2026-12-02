@@ -1,30 +1,20 @@
 import { project, readDesk, slotId } from './live.js';
 
 export function makeReplay(lights, rows) {
+  // Removed pieces never appear in public: a removed row is left out entirely,
+  // and a refill arrives as a normal placement.
   const records = new Map(lights.map((l) => [l.id, l]));
-  const steps = [], current = new Set(), former = new Set();
+  const steps = [], current = new Set();
   for (const row of rows || []) {
-    const accepted = Date.parse(row?.accepted_at), removed = Date.parse(row?.removed_at);
-    if (
-      !slotId(row?.item_id) || !Number.isFinite(accepted) ||
-      (row.removed_at != null && !(removed >= accepted))
-    ) continue;
-    const id = row.item_id;
-    steps.push({ id, time: accepted, row, remove: false });
-    if (Number.isFinite(removed)) {
-      former.add(id);
-      steps.push({ id, time: removed, row, remove: true });
-    } else current.add(id);
+    const accepted = Date.parse(row?.accepted_at);
+    if (!slotId(row?.item_id) || !Number.isFinite(accepted) || row.removed_at != null) continue;
+    steps.push({ id: row.item_id, time: accepted, row, remove: false });
+    current.add(row.item_id);
   }
   for (const { id } of lights) {
-    if (!current.has(id)) {
-      steps.push({ id, time: former.has(id) ? Infinity : -Infinity, row: {}, remove: false });
-    }
+    if (!current.has(id)) steps.push({ id, time: -Infinity, row: {}, remove: false });
   }
-  steps.sort((a, b) =>
-    a.time - b.time || a.id.localeCompare(b.id) ||
-    Date.parse(a.row.accepted_at) - Date.parse(b.row.accepted_at) || Number(a.remove) - Number(b.remove)
-  );
+  steps.sort((a, b) => a.time - b.time || a.id.localeCompare(b.id));
   return {
     steps,
     duration: Math.min(40000, steps.length * 250),
@@ -64,11 +54,11 @@ export function replayPlayer({ world, render, mode, reduced }) {
       ? 'Date unrecorded'
       : 'Before the first arrival';
     const count = state.lights.length + state.historic.length;
-    const label = step ? step.id.toUpperCase() + (step.remove ? ' removed' : ' placed') : 'Empty chart';
+    const label = step ? step.id.toUpperCase() + ' placed' : 'Empty chart';
     el('replay-status').textContent = date + ' · ' + count + (count === 1 ? ' station' : ' stations') +
       ' · ' + label;
     range.setAttribute('aria-valuetext', el('replay-status').textContent);
-    render(state, animate && step && !step.remove ? step.id : null);
+    render(state, animate && step ? step.id : null);
   }
   function tick(now) {
     if (!playing) return;
@@ -89,6 +79,7 @@ export function replayPlayer({ world, render, mode, reduced }) {
     frame = requestAnimationFrame(tick);
   }
   range.oninput = () => {
+    if (!plan) return;
     seek(range.valueAsNumber);
     pause();
   };
