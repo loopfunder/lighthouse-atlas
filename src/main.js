@@ -96,7 +96,7 @@ function renderDetails(announce = false) {
   byId('height').textContent = `${metrics.format(selected.height_m)} m`;
   renderStationNotes(selected);
   byId('contributor').textContent = selected.author === 'unknown'
-    ? 'Contributor credit unavailable in this index' : `Contributed by ${selected.author}`;
+    ? 'Station contributor’s name unavailable in this index' : `Contributed by ${selected.author}`;
   byId('sources').replaceChildren(...selected.sources.map((value, index) => {
     const url = sourceLink(value);
     const link = document.createElement('a');
@@ -384,7 +384,7 @@ function renderRegister() {
     link.append(chartImage(`thumbs/${entry.id}.svg`));
     for (const [kind, text] of [
       ['meta', `${entry.id} / ${regionName(entry.country)}`], ['name', entry.name],
-      ['data', `First lit ${entry.first_lit} · ${entry.height_m} m`], ['by', entry.author === 'unknown' ? 'Contributor credit unavailable' : `By ${entry.author}`],
+      ['data', `First lit ${entry.first_lit} · ${entry.height_m} m`], ['by', entry.author === 'unknown' ? 'Station contributor’s name unavailable' : `By ${entry.author}`],
     ]) {
       const field = document.createElement('span');
       field.className = `record-${kind}`;
