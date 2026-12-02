@@ -59,6 +59,17 @@ test('checking states, quiet release or rejection, duplicate acceptance and stal
   assert.equal(world.lights.length, 1, 'retain a good index across failures');
 });
 
+test('a slot accepted again after a removal shows its new station on a fresh page', () => {
+  const world = new atlas.LiveAtlas();
+  world.publish({ lights: [source, { ...source, id: 'l007' }], slots: [], fallback: false });
+  const event = (kind, seq) => ({ item_id: 'l007', kind, seq, at: '2026-12-02T13:00:00Z', handle: '~ada' });
+  world.activity({ cursor: '3', live: [], events: [event('accepted', 1), event('removed', 2), event('accepted', 3)] });
+  assert.equal(world.lights.length, 2);
+  assert.equal(world.status('l007'), 'Placed by ~ada');
+  world.activity({ cursor: '4', live: [], events: [event('removed', 4)] });
+  assert.equal(world.lights.length, 1, 'a later removal still hides the station at once');
+});
+
 test('replay orders placements and withdrawals, protects a replacement and restores the published chart', async () => {
   const makeReplay = (await import('../src/replay.js')).makeReplay;
   const row = (item_id, day, gone) => ({

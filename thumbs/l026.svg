@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="264" height="148" viewBox="0 0 264 148" role="img">
+<title>Bodie Island Lighthouse · IN SERVICE</title>
+<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#466567" stroke-width=".8"/></pattern><clipPath id="chart"><rect width="198" height="118"/></clipPath></defs>
+<rect width="264" height="148" fill="#203e42"/>
+<g clip-path="url(#chart)"><rect width="198" height="118" fill="url(#grid)"/><path d="M34 144L22 115L40 115L41 112L39 96L33 84L41 64L41 56L33 44L33 38L16 10L6 -2M-12 5L4 11L-4 14M58 -20L82 14L88 26L91 50L99 55L100 65L112 72L101 45L98 27L44 -77M129 116L126 94L121 84L115 78L111 80L130 145M137 148L129 116M43 14L56 31L63 53L76 56L80 41L63 14L44 4L38 7L43 14" fill="none" stroke="#c6d8c6" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="98" cy="61" r="12" fill="none" stroke="#f2c77b"/>
+<circle cx="98" cy="61" r="4" fill="#f2c77b" stroke="#f2c77b" stroke-width="1.8"/>
+<path d="M8 107v4h40v-4" fill="none" stroke="#e2eadb"/><text x="9" y="103" font-family="monospace" font-size="11" stroke="#203e42" stroke-width="3" paint-order="stroke" fill="#f1f3e3">10 km</text></g>
+<rect x="198" width="66" height="118" fill="#e9e2cf"/><g fill="#2c4946" font-family="monospace" text-anchor="middle">
+<text x="231" y="19" font-size="13">US</text>
+<path d="M214 28v63m0-63h4m-4 21h4m-4 21h4m-4 21h4" fill="none" stroke="#b1ac94"/>
+<path d="M220 91h25m-13 0V70.0m-6 0h12" fill="none" stroke="#87613c" stroke-width="2"/>
+<text x="231" y="110" font-size="14">50.1 m</text></g>
+<rect y="118" width="264" height="30" fill="#162e32"/>
+<g font-family="monospace" fill="#f9edd1"><text x="7" y="137" font-size="14">35.82° N · 75.56° W</text><text x="257" y="137" text-anchor="end" font-size="14">1872</text></g></svg>

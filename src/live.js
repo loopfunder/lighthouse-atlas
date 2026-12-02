@@ -26,10 +26,16 @@ export class LiveAtlas {
     this.live = new Map(
       page.live.filter((r) => slotId(r?.item_id) && inFlight.has(r.state)).map((r) => [r.item_id, r]),
     );
+    const backlog = this.seq < 0;
     for (const e of page.events) {
       if (!slotId(e?.item_id) || !Number.isSafeInteger(e.seq) || e.seq <= this.seq) continue;
       this.seq = e.seq;
-      if (e.kind === 'accepted') this.accepted.set(e.item_id, e);
+      if (e.kind === 'accepted') {
+        this.accepted.set(e.item_id, e);
+        // The first read replays the whole history against an index published after it.
+        // A slot accepted again after a removal holds the new piece, so stop hiding it.
+        if (backlog) this.removed.delete(e.item_id);
+      }
       if (e.kind === 'removed') {
         this.removed.set(e.item_id, this.index?.lights.find((l) => l.id === e.item_id));
         this.accepted.delete(e.item_id);

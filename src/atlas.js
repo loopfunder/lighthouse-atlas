@@ -52,5 +52,18 @@ export async function loadAtlas(fetcher = fetch) {
 }
 
 export function selectedEntry(lights, hash) {
-  return lights.find((light) => `#${light.id}` === hash) ?? lights[0] ?? null;
+  return lights.find((light) => `#${light.id}` === hash) ?? featuredEntry(lights);
+}
+
+// Lead with the most fully researched contributed entry: most field notes, then most
+// sources; on a tie the newer station wins. Without contributed notes, the first entry.
+export function featuredEntry(lights) {
+  let best = lights[0] ?? null;
+  let score = -1;
+  for (const light of lights) {
+    if (light.curated || !Array.isArray(light.notes) || !light.notes.length) continue;
+    const value = light.notes.length * 10 + light.sources.length;
+    if (value >= score) { best = light; score = value; }
+  }
+  return best;
 }
