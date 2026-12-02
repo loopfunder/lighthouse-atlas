@@ -1,0 +1,22 @@
+{
+  "id": "l004",
+  "name": "Portland Bill Lighthouse",
+  "country": "GB",
+  "latitude": 50.514155,
+  "longitude": -2.456383,
+  "first_lit": 1906,
+  "height_m": 41,
+  "active": true,
+  "sources": [
+    "https://www.trinityhouse.co.uk/lighthouses-and-lightvessels/portland-bill-lighthouse",
+    "https://www.ibiblio.org/lighthouse/engs.htm",
+    "https://en.wikipedia.org/wiki/Portland_Bill_Lighthouse"
+  ],
+  "notes": [
+    "history | 1,2 | Built for Trinity House in 1906 to consolidate the older 1869 paired high and low towers into one headland beacon.",
+    "position | 1,3 | Sited at the southern tip of the Isle of Portland to steer English Channel traffic past Portland Race and the Shambles.",
+    "fabric | 2,3 | The 41 m cylindrical sandstone shaft carries a single broad red horizontal band across white masonry beside a keeper house.",
+    "optics | 1,2 | A modernised LED lantern shows white flashes on a twenty second period from 43 m above mean high water.",
+    "service | 1 | Keepers withdrew upon automation on 18 March 1996 and the station is now remotely monitored from Harwich in Essex."
+  ]
+}
