@@ -1,0 +1,22 @@
+{
+  "id": "l006",
+  "name": "South Stack Lighthouse",
+  "country": "GB",
+  "latitude": 53.306667,
+  "longitude": -4.699444,
+  "first_lit": 1809,
+  "height_m": 28,
+  "active": true,
+  "sources": [
+    "https://www.trinityhouse.co.uk/lighthouses-and-lightvessels/south-stack-lighthouse",
+    "https://www.ibiblio.org/lighthouse/cymn.htm",
+    "https://en.wikipedia.org/wiki/South_Stack_Lighthouse"
+  ],
+  "notes": [
+    "history | 1,2 | Trinity House surveyor Daniel Alexander designed the station, which first showed its warning light on 9 February 1809.",
+    "position | 1,2,3 | The white beacon crowns Ynys Lawd, a sheer rock islet separated from Holy Island on Anglesey by turbulent water.",
+    "fabric | 2,3 | A 28 m cylindrical white stone tower with gallery and lantern adjoins single-storey quarters and a service block.",
+    "optics | 1,2,3 | A rotating first-order optic shows a white flash every ten seconds from 60 m above mean high water.",
+    "access | 2 | Visitors reach the island station by descending roughly 400 cliff steps and crossing the 1997 footbridge above the channel."
+  ]
+}
