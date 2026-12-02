@@ -1,0 +1,22 @@
+{
+  "id": "l005",
+  "name": "Lizard Lighthouse",
+  "country": "GB",
+  "latitude": 49.960278,
+  "longitude": -5.202222,
+  "first_lit": 1752,
+  "height_m": 19,
+  "active": true,
+  "sources": [
+    "https://www.trinityhouse.co.uk/lighthouses-and-lightvessels/lizard-lighthouse",
+    "https://www.ibiblio.org/lighthouse/engsw.htm",
+    "https://www.nationaltrust.org.uk/visit/cornwall/lizard-point"
+  ],
+  "notes": [
+    "history | 1,2 | Thomas Fonnereau completed the twin towers in 1752 after Sir John Killigrew's earlier 1619 beacon failed over maintenance tolls.",
+    "position | 1,2,3 | The headland station marks mainland Britain's southernmost point at Lizard Point for shipping entering the English Channel.",
+    "fabric | 1,2 | Two white octagonal stone towers flank the central quarters while the deactivated western tower stands without its lantern.",
+    "optics | 1,2 | An active eastern tower beam shines from 70 m above mean high water with a white flash every three seconds.",
+    "service | 1,2 | After the west light ceased in 1903, automation ended resident keeping in 1998 and an engine room heritage centre opened in 2009."
+  ]
+}
