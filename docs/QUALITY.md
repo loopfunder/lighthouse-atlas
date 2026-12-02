@@ -19,15 +19,15 @@ The base item's `spec.quality`, `min_sources` and `max_anchor_m` carry its thres
 Use up to six notes, one per topic. Choose `history`, `position`, `fabric` (materials and construction), `optics`, `service` or `access`. A note has three parts separated by a space, a vertical bar and another space.
 
 ```text
-history | 1,2 | In 1906 the single tower took over the work of the older high and low lights at Portland Bill.
-fabric | 2 | An iron balcony wraps around the lantern in twelve bays above the tapering shaft.
+history | 1,2 | Thomas Fonnereau completed the twin towers in 1752 after Sir John Killigrew's earlier 1619 beacon failed over maintenance tolls.
+fabric | 2 | Two white octagonal stone towers flank the central quarters while the deactivated western tower stands without its lantern.
 ```
 
-The first line cites entries 1 and 2 of the source list. Trinity House describes the consolidation of two lights, and Historic England records the older buildings and the opening of their successor. The heritage designation also describes the iron gallery. These two observations give the visitor a reason for the new tower and a detail to look for on it. [Trinity House](https://www.trinityhouse.co.uk/lighthouses-and-lightvessels/portland-bill-lighthouse) · [Historic England](https://historicengland.org.uk/listing/the-list/list-entry/1280498)
+These two lines come from the accepted Lizard Lighthouse entry, cut down to two of its sources. The first line cites entries 1 and 2 of the source list. Trinity House tells how the upkeep of Killigrew's 1619 tower went unpaid and names Fonnereau as the builder of the 1752 towers, and the Lighthouse Directory gives the same builder and both dates. The second line cites the Lighthouse Directory alone, which describes the octagonal stone towers, the quarters between them and the west tower without its lantern. These two observations give the visitor a reason for the present towers and a detail to look for on them. [Trinity House](https://www.trinityhouse.co.uk/lighthouses-and-lightvessels/lizard-lighthouse) · [Lighthouse Directory](https://www.ibiblio.org/lighthouse/engsw.htm)
 
 Write each observation in plain text starting with a letter or number and ending with a full stop. Use 8–45 words, at least 6 distinct words, and at least 3 adjacent word pairs new to this record when the notes are read in order. The checker normalises Unicode and case and counts runs of letters and numbers. Keep within the existing 4,096-byte file limit. Every source in the array must appear in a note. Each note must reference one or more different source numbers from the list. Each publisher gets at most one source page. At least one URL must use an exact trusted host. Cite two publishers on a note only when each actually supports what it says.
 
-Submitting Portland Bill's facts and its two URLs with only the history line gives **1 research topics, this slot needs at least 2 (add 1)**. At Ballycotton, a third observation explains how remote operation affected the keepers. Pigeon Point uses four topics and independently supports two, including an observation about the order of the original lens. [Passing studies](../test/fixtures/quality/pass/) · [Rejected studies](../test/fixtures/quality/lazy/) · [Founding tower teaching editions](../test/fixtures/seeds/)
+Submitting the Lizard facts and its two URLs with only the history line gives **1 research topics, this slot needs at least 2 (add 1)**. At Ballycotton, a third observation explains how remote operation affected the keepers. Pigeon Point uses four topics and independently supports two, including an observation about the order of the original lens. [Passing studies](../test/fixtures/quality/pass/) · [Rejected studies](../test/fixtures/quality/lazy/) · [Founding tower teaching editions](../test/fixtures/seeds/)
 
 ## Comparing two entries
 
@@ -37,7 +37,7 @@ For either set, divide twice the number of shared elements by the total sizes of
 
 These comparisons fit inside the 33-record atlas. A single record has at most 6 source URLs of at most 512 characters and 6 notes of at most 45 words each, giving at most 264 adjacent word pairs. A pair comparison looks up at most 264 word pairs and 6 page identifiers. All notes together share the 4,096-byte entry budget. Topic, word and citation checks make bounded scans of those same six lines. Geography keeps its 260,000-vertex, 12-rectangle and 5 MiB expanded coastline limits.
 
-Current rules apply to every new submission, including reopened slots. Publication checks the historical IDs and exact file digests in the base checkout's [legacy register](../desk/legacy.json). Only those bytes retain historical admission. The six archival records present at adoption have no field notes. Even a three-source entry such as South Stack leaves a reader to determine which page supports its tower height. The enhanced founding studies demonstrate each tier without altering accepted files.
+Current rules apply to every new submission, including reopened slots. Publication checks the historical IDs and exact file digests in the base checkout's [legacy register](../desk/legacy.json). Only those bytes retain historical admission. The six archival records present at adoption have no field notes. Without notes, even an entry with three sources leaves a reader to determine which page supports its tower height. The enhanced founding studies demonstrate each tier without altering accepted files.
 
 ## Checking a study
 

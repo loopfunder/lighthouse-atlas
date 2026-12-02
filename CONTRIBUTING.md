@@ -4,11 +4,11 @@ Each pull request adds one named entry to the atlas.
 
 1. Pick a work item and read [the format](docs/FORMAT.md). Research the precise tower named in
    the item. Submit independently researched facts with the sources you used.
-2. Add exactly one regular JSON file at the item's `slot_path`. For item `l004` that is
-   `lights/l004.json`. Keep the pull request limited to that one addition.
-3. Run `node tools/desk-check/local.mjs lights/l004.json` with your slot and check that the
+2. Add exactly one regular JSON file at the item's `slot_path`. For item `l007` that is
+   `lights/l007.json`. Keep the pull request limited to that one addition.
+3. Run `node tools/desk-check/local.mjs lights/l007.json` with your slot and check that the
    final line begins with `ACCEPTED:`.
-4. Title the pull request with exactly the id, for example `l004`. Use the template.
+4. Title the pull request with exactly the id, for example `l007`. Use the template.
 
    ```text
    Lease: <the public lease_ref, or blank>
